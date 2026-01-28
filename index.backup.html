@@ -1,0 +1,1132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Day Planner</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root {
+      --bg: #0a0a0a;
+      --bg-soft: #1a1a1a;
+      --card: #1f1f1f;
+      --accent: #2383e2;
+      --accent-hover: #1a6bc5;
+      --text-main: #f5f5f5;
+      --text-subtle: #b0b0b0;
+      --border: #333333;
+      --border-hover: #4a4a4a;
+      --radius: 4px;
+      --shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+      --shadow-hover: 0 4px 12px rgba(0, 0, 0, 0.4);
+      --transition: 120ms ease;
+      --hour-height: 60px;
+      --tag-work: #3b82f6;
+      --tag-rest: #ef4444;
+      --tag-food: #22c55e;
+      --tag-none: #6b7280;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, "Apple Color Emoji", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text-main);
+      min-height: 100vh;
+      padding: 20px;
+      line-height: 1.5;
+      user-select: none;
+      cursor: crosshair;
+    }
+
+    .app-shell {
+      max-width: 1400px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 20px 24px;
+      background: var(--card);
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo-pill {
+      width: 36px;
+      height: 36px;
+      border-radius: var(--radius);
+      background: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: 600;
+      font-size: 16px;
+    }
+
+    .title-block h1 {
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .title-block p {
+      font-size: 0.875rem;
+      color: var(--text-subtle);
+    }
+
+    .current-time {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.875rem;
+      padding: 6px 12px;
+      background: var(--bg-soft);
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+    }
+
+    .current-time-label {
+      color: var(--text-subtle);
+    }
+
+    .current-time-value {
+      font-family: ui-monospace, monospace;
+      color: var(--text-main);
+      font-weight: 600;
+    }
+
+    .controls {
+      display: flex;
+      gap: 12px;
+      padding: 16px 24px;
+      background: var(--card);
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .controls label {
+      font-size: 0.875rem;
+      color: var(--text-subtle);
+    }
+
+    input[type="time"],
+    input[type="number"] {
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      color: var(--text-main);
+      padding: 6px 10px;
+      font-size: 0.875rem;
+      outline: none;
+    }
+
+    input[type="time"]:focus,
+    input[type="number"]:focus {
+      border-color: var(--accent);
+    }
+
+    .btn {
+      padding: 6px 16px;
+      border-radius: var(--radius);
+      border: none;
+      font-size: 0.875rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-danger {
+      background: #dc2626;
+      color: white;
+    }
+
+    .btn-danger:hover {
+      background: #b91c1c;
+    }
+
+    .layout-main {
+      display: grid;
+      grid-template-columns: 1fr 280px;
+      gap: 24px;
+      align-items: start;
+    }
+
+    @media (max-width: 1000px) {
+      .layout-main {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Timeline Container */
+    .timeline-container {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      overflow: auto;
+    }
+
+    .timeline-wrapper {
+      display: flex;
+      gap: 0;
+      min-height: 600px;
+      position: relative;
+    }
+
+    /* Time Labels Column */
+    .time-labels {
+      display: flex;
+      flex-direction: column;
+      width: 80px;
+      flex-shrink: 0;
+      border-right: 2px solid var(--border);
+      padding-right: 12px;
+    }
+
+    .time-label {
+      height: var(--hour-height);
+      display: flex;
+      align-items: flex-start;
+      font-size: 0.75rem;
+      color: var(--text-subtle);
+      font-weight: 500;
+      padding-top: 2px;
+      font-family: ui-monospace, monospace;
+    }
+
+    /* Tasks Column */
+    .tasks-column {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      min-width: 200px;
+      padding-left: 16px;
+    }
+
+    /* Selection Box */
+    .selection-box {
+      position: fixed;
+      border: 2px solid var(--accent);
+      background: rgba(35, 131, 226, 0.1);
+      pointer-events: none;
+      z-index: 1000;
+    }
+
+    .hour-row {
+      height: var(--hour-height);
+      border-bottom: 1px solid var(--border);
+      position: relative;
+      display: flex;
+      align-items: stretch;
+    }
+
+    .hour-row:last-child {
+      border-bottom: none;
+    }
+
+    /* Task Block */
+    .task-block {
+      position: absolute;
+      left: 0;
+      right: 0;
+      background: var(--bg-soft);
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      padding: 8px 12px;
+      cursor: pointer;
+      transition: all var(--transition);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      overflow: hidden;
+      z-index: 1;
+    }
+
+    .task-block:hover {
+      border-color: var(--border-hover);
+      box-shadow: var(--shadow-hover);
+      z-index: 2;
+    }
+
+    .task-block.selected {
+      border-color: var(--accent);
+      background: rgba(35, 131, 226, 0.1);
+    }
+
+    .task-block.tag-work {
+      background: rgba(59, 130, 246, 0.2);
+      border-color: var(--tag-work);
+    }
+
+    .task-block.tag-rest {
+      background: rgba(239, 68, 68, 0.2);
+      border-color: var(--tag-rest);
+    }
+
+    .task-block.tag-food {
+      background: rgba(34, 197, 94, 0.2);
+      border-color: var(--tag-food);
+    }
+
+    .task-title {
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--text-main);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .task-notes {
+      font-size: 0.75rem;
+      color: var(--text-subtle);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      line-height: 1.3;
+    }
+
+    .task-time {
+      font-size: 0.6875rem;
+      color: var(--text-subtle);
+      font-family: ui-monospace, monospace;
+      margin-top: auto;
+    }
+
+    .task-block.empty {
+      background: transparent;
+      border: 1px dashed var(--border);
+      opacity: 0.5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      color: var(--text-subtle);
+    }
+
+    .task-block.empty:hover {
+      opacity: 1;
+      border-style: solid;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+    }
+
+    .panel h3 {
+      font-size: 0.875rem;
+      font-weight: 600;
+      margin-bottom: 12px;
+      color: var(--text-main);
+    }
+
+    .tag-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .tag-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px;
+      border-radius: var(--radius);
+      cursor: pointer;
+      transition: background var(--transition);
+      border: 1px solid transparent;
+    }
+
+    .tag-item:hover {
+      background: var(--bg-soft);
+    }
+
+    .tag-item.active {
+      background: var(--bg-soft);
+      border-color: var(--border);
+    }
+
+    .tag-color {
+      width: 16px;
+      height: 16px;
+      border-radius: 3px;
+      flex-shrink: 0;
+    }
+
+    .tag-color.work { background: var(--tag-work); }
+    .tag-color.rest { background: var(--tag-rest); }
+    .tag-color.food { background: var(--tag-food); }
+    .tag-color.none { background: var(--tag-none); }
+
+    .tag-name {
+      font-size: 0.875rem;
+      color: var(--text-main);
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.7);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity var(--transition);
+      backdrop-filter: blur(4px);
+    }
+
+    .modal-backdrop.visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 500px;
+      background: var(--card);
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+    }
+
+    .modal-title {
+      font-size: 1.125rem;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .modal-time {
+      font-size: 0.8125rem;
+      color: var(--text-subtle);
+      font-family: ui-monospace, monospace;
+      margin-top: 4px;
+    }
+
+    .btn-icon {
+      background: transparent;
+      border: none;
+      width: 32px;
+      height: 32px;
+      border-radius: var(--radius);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: var(--text-subtle);
+      font-size: 20px;
+      transition: all var(--transition);
+    }
+
+    .btn-icon:hover {
+      background: var(--bg-soft);
+      color: var(--text-main);
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .field-group label {
+      font-size: 0.875rem;
+      color: var(--text-subtle);
+      font-weight: 500;
+    }
+
+    input[type="text"],
+    textarea {
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      color: var(--text-main);
+      padding: 10px 12px;
+      font-size: 0.875rem;
+      outline: none;
+      font-family: inherit;
+      transition: border-color var(--transition);
+    }
+
+    input[type="text"]:focus,
+    textarea:focus {
+      border-color: var(--accent);
+    }
+
+    textarea {
+      min-height: 100px;
+      resize: vertical;
+      line-height: 1.5;
+    }
+
+    select {
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      color: var(--text-main);
+      padding: 8px 12px;
+      font-size: 0.875rem;
+      outline: none;
+      cursor: pointer;
+    }
+
+    select:focus {
+      border-color: var(--accent);
+    }
+
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .btn-text {
+      background: transparent;
+      border: none;
+      padding: 8px 16px;
+      border-radius: var(--radius);
+      font-size: 0.875rem;
+      color: var(--text-subtle);
+      cursor: pointer;
+      font-weight: 500;
+      transition: all var(--transition);
+    }
+
+    .btn-text:hover {
+      background: var(--bg-soft);
+      color: var(--text-main);
+    }
+
+    .btn-delete {
+      background: #dc2626;
+      color: white;
+    }
+
+    .btn-delete:hover {
+      background: #b91c1c;
+    }
+
+    @media (max-width: 768px) {
+      body {
+        padding: 12px;
+      }
+      
+      header {
+        padding: 16px;
+      }
+
+      .controls {
+        padding: 12px;
+      }
+
+      .layout-main {
+        grid-template-columns: 1fr;
+      }
+
+      .time-labels {
+        width: 60px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header>
+      <div class="brand">
+        <div class="logo-pill">T</div>
+        <div class="title-block">
+          <h1>Day Planner</h1>
+          <p>Plan your day hour by hour</p>
+        </div>
+      </div>
+      <div class="current-time">
+        <span class="current-time-label">Now</span>
+        <span id="current-time" class="current-time-value">--:--</span>
+      </div>
+    </header>
+
+    <div class="controls">
+      <label for="start-time">Start:</label>
+      <input type="time" id="start-time" value="06:00" />
+      
+      <label for="end-time">End:</label>
+      <input type="time" id="end-time" value="23:00" />
+      
+      <button id="generate-btn" class="btn btn-primary">Generate Schedule</button>
+      <button id="reset-btn" class="btn btn-danger">Reset</button>
+    </div>
+
+    <div class="layout-main">
+      <div class="timeline-container">
+        <div class="timeline-wrapper">
+          <div class="time-labels" id="time-labels"></div>
+          <div class="tasks-column" id="tasks-column"></div>
+        </div>
+      </div>
+
+      <div class="sidebar">
+        <div class="panel">
+          <h3>Tags</h3>
+          <div class="tag-list" id="tag-list">
+            <div class="tag-item" data-tag="">
+              <div class="tag-color none"></div>
+              <span class="tag-name">No tag</span>
+            </div>
+            <div class="tag-item" data-tag="work">
+              <div class="tag-color work"></div>
+              <span class="tag-name">Work</span>
+            </div>
+            <div class="tag-item" data-tag="rest">
+              <div class="tag-color rest"></div>
+              <span class="tag-name">Rest</span>
+            </div>
+            <div class="tag-item" data-tag="food">
+              <div class="tag-color food"></div>
+              <span class="tag-name">Food</span>
+            </div>
+          </div>
+        </div>
+    </div>
+  </div>
+
+  <!-- Modal -->
+  <div id="modal-backdrop" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <div class="modal-title">Edit Task</div>
+          <div id="modal-time-range" class="modal-time"></div>
+        </div>
+        <button id="modal-close" class="btn-icon">×</button>
+      </div>
+
+      <div class="field-group">
+        <label for="task-title">Task Title</label>
+        <input type="text" id="task-title" placeholder="e.g., Script New YT Video" />
+      </div>
+
+      <div class="field-group">
+        <label for="task-notes">Notes (optional)</label>
+        <textarea id="task-notes" placeholder="Add any additional notes..."></textarea>
+      </div>
+
+      <div class="field-group">
+        <label for="task-tag">Tag</label>
+        <select id="task-tag">
+          <option value="">No tag</option>
+          <option value="work">Work</option>
+          <option value="rest">Rest</option>
+          <option value="food">Food</option>
+        </select>
+      </div>
+
+      <div class="modal-footer">
+        <button id="modal-delete" class="btn btn-delete">Delete</button>
+        <button id="modal-cancel" class="btn btn-text">Cancel</button>
+        <button id="modal-save" class="btn btn-primary">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Global state
+    let tasks = [];
+    let selectedHours = new Set();
+    let isDragging = false;
+    let dragStartHour = null;
+    let currentTag = '';
+    let editingTaskId = null;
+    let isBoxSelecting = false;
+    let selectionBox = null;
+    let boxStartX = 0;
+    let boxStartY = 0;
+
+    // DOM elements
+    const currentTimeEl = document.getElementById('current-time');
+    const startTimeInput = document.getElementById('start-time');
+    const endTimeInput = document.getElementById('end-time');
+    const generateBtn = document.getElementById('generate-btn');
+    const timeLabelsEl = document.getElementById('time-labels');
+    const tasksColumnEl = document.getElementById('tasks-column');
+    const tagListEl = document.getElementById('tag-list');
+    const modalBackdrop = document.getElementById('modal-backdrop');
+    const modalClose = document.getElementById('modal-close');
+    const modalCancel = document.getElementById('modal-cancel');
+    const modalSave = document.getElementById('modal-save');
+    const modalDelete = document.getElementById('modal-delete');
+    const taskTitleInput = document.getElementById('task-title');
+    const taskNotesInput = document.getElementById('task-notes');
+    const taskTagSelect = document.getElementById('task-tag');
+    const modalTimeRange = document.getElementById('modal-time-range');
+    const resetBtn = document.getElementById('reset-btn');
+
+    // Utility functions
+    function formatTime(date) {
+      return date.toTimeString().slice(0, 5);
+    }
+
+    function updateCurrentTime() {
+      currentTimeEl.textContent = formatTime(new Date());
+    }
+
+    function generateId() {
+      return Date.now().toString(36) + Math.random().toString(36).substr(2);
+    }
+
+    // LocalStorage functions
+    function saveTasks() {
+      localStorage.setItem('dayPlannerTasks', JSON.stringify(tasks));
+    }
+
+    function loadTasks() {
+      const saved = localStorage.getItem('dayPlannerTasks');
+      if (saved) {
+        tasks = JSON.parse(saved);
+      }
+    }
+
+    function saveTimeSettings() {
+      localStorage.setItem('dayPlannerStartTime', startTimeInput.value);
+      localStorage.setItem('dayPlannerEndTime', endTimeInput.value);
+    }
+
+    function loadTimeSettings() {
+      const savedStart = localStorage.getItem('dayPlannerStartTime');
+      const savedEnd = localStorage.getItem('dayPlannerEndTime');
+      
+      if (savedStart && savedEnd) {
+        startTimeInput.value = savedStart;
+        endTimeInput.value = savedEnd;
+      } else {
+        setDefaultTimes();
+      }
+    }
+
+    function setDefaultTimes() {
+      const now = new Date();
+      const currentHour = now.getHours();
+      const currentMinute = now.getMinutes();
+      
+      // Start time is current time
+      startTimeInput.value = `${currentHour.toString().padStart(2, '0')}:${currentMinute.toString().padStart(2, '0')}`;
+      
+      // End time is current time + 5 hours
+      const endTime = new Date(now.getTime() + 5 * 60 * 60 * 1000);
+      const endHour = endTime.getHours();
+      const endMinute = endTime.getMinutes();
+      endTimeInput.value = `${endHour.toString().padStart(2, '0')}:${endMinute.toString().padStart(2, '0')}`;
+    }
+
+    // Generate timeline
+    function generateTimeline() {
+      const start = startTimeInput.value.split(':').map(Number);
+      const end = endTimeInput.value.split(':').map(Number);
+      const startHour = start[0];
+      const endHour = end[0];
+
+      saveTimeSettings();
+
+      timeLabelsEl.innerHTML = '';
+      tasksColumnEl.innerHTML = '';
+
+      for (let hour = startHour; hour <= endHour; hour++) {
+        // Time label
+        const label = document.createElement('div');
+        label.className = 'time-label';
+        label.textContent = `${hour.toString().padStart(2, '0')}:00`;
+        timeLabelsEl.appendChild(label);
+
+        // Hour row
+        const row = document.createElement('div');
+        row.className = 'hour-row';
+        row.dataset.hour = hour;
+        
+        // Mouse events for drag selection
+        // Events are now global
+        
+        tasksColumnEl.appendChild(row);
+      }
+
+      renderTasks();
+    }
+
+    // Box selection handlers
+    function handleMouseDown(e) {
+      // Allow clicking on task blocks to edit them
+      if (e.target.closest('.task-block')) {
+        return; // Let the task block's own click handler deal with it
+      }
+      if (e.target.closest('button, input, select, textarea, a')) return;
+      if (e.target.closest('.modal-backdrop')) return;
+      
+      boxStartX = e.clientX;
+      boxStartY = e.clientY;
+      
+      isBoxSelecting = true;
+      selectedHours.clear();
+    }
+
+    function handleMouseEnter(e) {
+      // Keep for compatibility but not used in box selection
+    }
+
+    function handleMouseUp(e) {
+      if (isBoxSelecting) {
+        // If no box was created (just a click), check if we clicked on an hour row
+        if (!selectionBox) {
+          const clickedRow = e.target.closest('.hour-row');
+          if (clickedRow) {
+            const hour = parseInt(clickedRow.dataset.hour);
+            // Check if this hour already has a task
+            const existingTask = tasks.find(t => hour >= t.startHour && hour <= t.endHour);
+            if (!existingTask) {
+              openModalForNewTask([hour]);
+            }
+          }
+        }
+        // If box selection was used and hours were selected
+        else if (selectedHours.size > 0) {
+          const hours = Array.from(selectedHours).sort((a, b) => a - b);
+          openModalForNewTask(hours);
+        }
+      }
+      
+      isBoxSelecting = false;
+      if (selectionBox) {
+        selectionBox.remove();
+        selectionBox = null;
+      }
+      clearHighlight();
+    }
+
+    function highlightSelection() {
+      document.querySelectorAll('.hour-row').forEach(row => {
+        const hour = parseInt(row.dataset.hour);
+        if (selectedHours.has(hour)) {
+          row.style.background = 'rgba(35, 131, 226, 0.1)';
+        } else {
+          row.style.background = '';
+        }
+      });
+    }
+
+    function clearHighlight() {
+      document.querySelectorAll('.hour-row').forEach(row => {
+        row.style.background = '';
+      });
+      selectedHours.clear();
+    }
+
+    // Task management
+    function addTask(startHour, endHour, title, notes, tag) {
+      const task = {
+        id: generateId(),
+        startHour,
+        endHour,
+        title: title || 'Untitled',
+        notes: notes || '',
+        tag: tag || ''
+      };
+      tasks.push(task);
+      saveTasks();
+      renderTasks();
+    }
+
+    function updateTask(id, updates) {
+      const task = tasks.find(t => t.id === id);
+      if (task) {
+        Object.assign(task, updates);
+        saveTasks();
+        renderTasks();
+      }
+    }
+
+    function deleteTask(id) {
+      tasks = tasks.filter(t => t.id !== id);
+      saveTasks();
+      renderTasks();
+    }
+
+    function renderTasks() {
+      // Clear existing task blocks
+      document.querySelectorAll('.task-block').forEach(el => el.remove());
+
+      tasks.forEach(task => {
+        const startRow = document.querySelector(`[data-hour="${task.startHour}"]`);
+        if (!startRow) return;
+
+        const duration = task.endHour - task.startHour + 1;
+        const height = duration * 60; // var(--hour-height) is 60px
+
+        const block = document.createElement('div');
+        block.className = `task-block ${task.tag ? 'tag-' + task.tag : ''}`;
+        block.dataset.taskId = task.id;
+        block.style.height = `${height - 8}px`; // -8px for some spacing
+        
+        block.innerHTML = `
+          <div class="task-title">${task.title}</div>
+          ${task.notes ? `<div class="task-notes">${task.notes}</div>` : ''}
+          <div class="task-time">${task.startHour}:00 - ${task.endHour + 1}:00</div>
+        `;
+
+        block.addEventListener('click', (e) => {
+          e.stopPropagation();
+          openModalForExistingTask(task.id);
+        });
+
+        startRow.appendChild(block);
+      });
+    }
+
+    // Modal handlers
+    function openModalForNewTask(hours) {
+      editingTaskId = null;
+      const startHour = Math.min(...hours);
+      const endHour = Math.max(...hours);
+      
+      taskTitleInput.value = '';
+      taskNotesInput.value = '';
+      taskTagSelect.value = currentTag;
+      modalTimeRange.textContent = `${startHour}:00 - ${endHour + 1}:00`;
+      
+      modalBackdrop.classList.add('visible');
+      taskTitleInput.focus();
+      
+      // Store the hours for later
+      modalBackdrop.dataset.startHour = startHour;
+      modalBackdrop.dataset.endHour = endHour;
+    }
+
+    function openModalForExistingTask(taskId) {
+      const task = tasks.find(t => t.id === taskId);
+      if (!task) return;
+      
+      editingTaskId = taskId;
+      taskTitleInput.value = task.title;
+      taskNotesInput.value = task.notes;
+      taskTagSelect.value = task.tag;
+      modalTimeRange.textContent = `${task.startHour}:00 - ${task.endHour + 1}:00`;
+      
+      modalBackdrop.classList.add('visible');
+      taskTitleInput.focus();
+    }
+
+    function closeModal() {
+      modalBackdrop.classList.remove('visible');
+      editingTaskId = null;
+      selectedHours.clear();
+    }
+
+    function saveModal() {
+      const title = taskTitleInput.value.trim();
+      const notes = taskNotesInput.value.trim();
+      const tag = taskTagSelect.value;
+
+      if (!title) {
+        alert('Please enter a task title');
+        return;
+      }
+
+      if (editingTaskId) {
+        updateTask(editingTaskId, { title, notes, tag });
+      } else {
+        const startHour = parseInt(modalBackdrop.dataset.startHour);
+        const endHour = parseInt(modalBackdrop.dataset.endHour);
+        addTask(startHour, endHour, title, notes, tag);
+      }
+
+      closeModal();
+    }
+
+    function deleteCurrentTask() {
+      if (editingTaskId && confirm('Delete this task?')) {
+        deleteTask(editingTaskId);
+        closeModal();
+      }
+    }
+
+    // Tag selection
+    tagListEl.addEventListener('click', (e) => {
+      const tagItem = e.target.closest('.tag-item');
+      if (!tagItem) return;
+
+      document.querySelectorAll('.tag-item').forEach(el => el.classList.remove('active'));
+      tagItem.classList.add('active');
+      
+      currentTag = tagItem.dataset.tag;
+
+      // Apply tag to selected hours if any
+      if (selectedHours.size > 0) {
+        const hours = Array.from(selectedHours).sort((a, b) => a - b);
+        openModalForNewTask(hours);
+      }
+    });
+
+    // Reset everything
+    function resetAll() {
+      if (confirm('Reset everything? This will clear all tasks and the timeline.')) {
+        // Clear tasks
+        tasks = [];
+        saveTasks();
+        
+        // Clear timeline
+        timeLabelsEl.innerHTML = '';
+        tasksColumnEl.innerHTML = '';
+        
+        // Reset time inputs to current time + 5 hours
+        setDefaultTimes();
+        saveTimeSettings();
+      }
+    }
+
+    // Event listeners
+    generateBtn.addEventListener('click', generateTimeline);
+    resetBtn.addEventListener('click', resetAll);
+    modalClose.addEventListener('click', closeModal);
+    modalCancel.addEventListener('click', closeModal);
+    modalSave.addEventListener('click', saveModal);
+    modalDelete.addEventListener('click', deleteCurrentTask);
+
+    modalBackdrop.addEventListener('click', (e) => {
+      if (e.target === modalBackdrop) closeModal();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && modalBackdrop.classList.contains('visible')) {
+        closeModal();
+      }
+    });
+
+    // Global mouse handlers for box selection
+    document.addEventListener('mousedown', handleMouseDown);
+
+    document.addEventListener('mousemove', (e) => {
+      if (!isBoxSelecting) return;
+      
+      const currentX = e.clientX;
+      const currentY = e.clientY;
+      const distanceMoved = Math.abs(currentX - boxStartX) + Math.abs(currentY - boxStartY);
+      
+      // Only create selection box if moved more than 5px (to distinguish from click)
+      if (!selectionBox && distanceMoved > 5) {
+        selectionBox = document.createElement('div');
+        selectionBox.className = 'selection-box';
+        selectionBox.style.left = boxStartX + 'px';
+        selectionBox.style.top = boxStartY + 'px';
+        selectionBox.style.width = '0px';
+        selectionBox.style.height = '0px';
+        document.body.appendChild(selectionBox);
+      }
+      
+      if (!selectionBox) return;
+      
+      const left = Math.min(boxStartX, currentX);
+      const top = Math.min(boxStartY, currentY);
+      const width = Math.abs(currentX - boxStartX);
+      const height = Math.abs(currentY - boxStartY);
+      
+      selectionBox.style.left = left + 'px';
+      selectionBox.style.top = top + 'px';
+      selectionBox.style.width = width + 'px';
+      selectionBox.style.height = height + 'px';
+      
+      // Calculate which hours are selected
+      const boxLeft = Math.min(boxStartX, currentX);
+      const boxRight = Math.max(boxStartX, currentX);
+      const boxTop = Math.min(boxStartY, currentY);
+      const boxBottom = Math.max(boxStartY, currentY);
+      
+      selectedHours.clear();
+      document.querySelectorAll('.hour-row').forEach(row => {
+        const rowRect = row.getBoundingClientRect();
+        
+        // Check if box intersects with this row (both horizontally AND vertically)
+        const horizontalOverlap = boxRight > rowRect.left && boxLeft < rowRect.right;
+        const verticalOverlap = boxBottom > rowRect.top && boxTop < rowRect.bottom;
+        
+        if (horizontalOverlap && verticalOverlap) {
+          const hour = parseInt(row.dataset.hour);
+          // Check if this hour already has a task
+          const existingTask = tasks.find(t => hour >= t.startHour && hour <= t.endHour);
+          if (!existingTask) {
+            selectedHours.add(hour);
+          }
+        }
+      });
+      
+      highlightSelection();
+    });
+
+    document.addEventListener('mouseup', (e) => {
+      if (isBoxSelecting) {
+        handleMouseUp(e);
+      }
+    });
+
+    // Initialize
+    window.addEventListener('load', function() {
+      updateCurrentTime();
+      setInterval(updateCurrentTime, 1000);
+      loadTasks();
+      loadTimeSettings();
+      generateTimeline();
+    });
+  </script>
+</body>
+</html>
