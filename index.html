@@ -66,8 +66,8 @@
       display: flex;
       flex-direction: column;
       gap: 20px;
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.03), rgba(255, 255, 255, 0)), var(--bg-elevated);
-      border-radius: var(--radius-lg);
+      background: var(--bg-elevated);
+      border-radius: 14px;
       padding: 22px;
       border: 1px solid var(--border-subtle);
     }
@@ -137,29 +137,50 @@
 
     .controls {
       display: flex;
-      gap: 10px;
+      gap: 24px;
       align-items: center;
       flex-wrap: wrap;
+      min-height: 42px;
+      padding: 0;
+    }
+    
+    .control-group {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+    
+    .control-group.time-inputs {
+      gap: 8px;
+    }
+    
+    .alerts-group {
+      gap: 14px;
+      flex: 1;
+      justify-content: center;
+    }
+    
+    .actions-group {
+      gap: 16px;
     }
 
     .time-inputs {
       display: flex;
       align-items: center;
-      gap: 10px;
-      padding: 8px 12px;
+      gap: 8px;
+      padding: 7px 12px;
       background: var(--card);
-      border-radius: var(--radius-lg);
+      border-radius: 10px;
       border: none;
     }
 
     .time-inputs label {
-      font-size: 11px;
-      color: var(--text-subtle);
+      font-size: 9px;
+      color: rgba(161, 161, 161, 0.5);
       font-weight: 500;
       text-transform: uppercase;
-      letter-spacing: 0.05em;
+      letter-spacing: 0.1em;
       line-height: 1;
-      padding-top: 2px;
     }
 
     .time-inputs > span {
@@ -172,17 +193,18 @@
       display: flex;
       align-items: center;
       gap: 8px;
-      padding: 8px 12px;
+      padding: 7px 12px;
       background: var(--card);
-      border-radius: var(--radius-lg);
+      border-radius: 10px;
+      position: relative;
     }
 
     .audio-label {
-      font-size: 11px;
-      color: var(--text-subtle);
+      font-size: 9px;
+      color: rgba(161, 161, 161, 0.5);
       font-weight: 500;
       text-transform: uppercase;
-      letter-spacing: 0.05em;
+      letter-spacing: 0.1em;
       white-space: nowrap;
     }
 
@@ -190,20 +212,23 @@
       position: relative;
       display: inline-flex;
       align-items: center;
-      padding: 6px 12px;
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid transparent;
+      padding: 5px 12px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.08);
       border-radius: var(--radius-md);
-      font-size: 12px;
-      color: var(--text-main);
+      font-size: 11px;
+      color: rgba(161, 161, 161, 0.8);
       cursor: pointer;
       transition: all 140ms cubic-bezier(0.4, 0, 0.2, 1);
       font-weight: 500;
+      white-space: nowrap;
+      min-width: 85px;
     }
 
     .audio-button:hover {
-      background: rgba(255, 255, 255, 0.08);
-      border-color: rgba(255, 255, 255, 0.1);
+      background: rgba(255, 255, 255, 0.06);
+      border-color: rgba(255, 255, 255, 0.12);
+      color: var(--text-main);
     }
 
     .audio-button input[type="file"] {
@@ -215,9 +240,12 @@
     }
 
     .audio-status {
-      font-size: 11px;
-      color: var(--text-subtle);
+      font-size: 10px;
+      color: rgba(161, 161, 161, 0.4);
       white-space: nowrap;
+      max-width: 120px;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .audio-status:empty {
@@ -226,20 +254,53 @@
     
     .audio-remove {
       background: transparent;
-      border: 1px solid var(--border);
+      border: 1px solid transparent;
       color: var(--text-subtle);
       border-radius: var(--radius-md);
-      padding: 4px 8px;
-      font-size: 16px;
+      padding: 4px 6px;
+      font-size: 14px;
       line-height: 1;
       cursor: pointer;
       transition: all 140ms cubic-bezier(0.4, 0, 0.2, 1);
+      opacity: 0;
+    }
+    
+    .audio-upload:hover .audio-remove {
+      opacity: 1;
     }
     
     .audio-remove:hover {
       background: rgba(239, 68, 68, 0.1);
       border-color: var(--tag-rest);
       color: var(--tag-rest);
+    }
+    
+    /* TTS Checkbox */
+    .tts-checkbox {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      font-size: 10px;
+      color: rgba(161, 161, 161, 0.5);
+      cursor: pointer;
+      user-select: none;
+      padding: 4px 6px;
+      border-radius: var(--radius-md);
+      transition: all 140ms cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    
+    .tts-checkbox:hover {
+      color: rgba(161, 161, 161, 0.8);
+      background: rgba(255, 255, 255, 0.03);
+    }
+    
+    .tts-checkbox input[type="checkbox"] {
+      cursor: pointer;
+      width: 12px;
+      height: 12px;
+      margin: 0;
+      margin-top: 2px;
+      accent-color: var(--accent);
     }
 
     /* Custom Time Picker */
@@ -349,8 +410,8 @@
     }
 
     .btn {
-      padding: 8px 16px;
-      border-radius: var(--radius-lg);
+      padding: 7px 14px;
+      border-radius: 10px;
       border: 1px solid rgba(255, 255, 255, 0.06);
       background: rgba(255, 255, 255, 0.03);
       color: var(--text-main);
@@ -373,8 +434,35 @@
     }
 
     .btn-primary:hover {
+      background: linear-gradient(180deg, rgba(59, 130, 246, 1), rgba(37, 99, 235, 1));
       filter: brightness(1.05);
       transform: translateY(-1px);
+    }
+    
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      color: rgba(229, 229, 229, 0.75);
+      padding: 6px 13px;
+    }
+    
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.05);
+      border-color: rgba(255, 255, 255, 0.08);
+      color: rgba(229, 229, 229, 0.95);
+    }
+    
+    .btn-ghost {
+      background: transparent;
+      border: 1px solid transparent;
+      color: rgba(161, 161, 161, 0.6);
+      padding: 7px 10px;
+      margin-left: 12px;
+    }
+    
+    .btn-ghost:hover {
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--text-main);
     }
 
     .btn-danger {
@@ -406,7 +494,7 @@
     .timeline-container {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
+      border-radius: 14px;
       padding: 20px;
       overflow: auto;
       box-shadow: var(--shadow-sm);
@@ -448,11 +536,12 @@
       display: flex;
       align-items: flex-start;
       font-size: 11px;
-      color: var(--text-subtle);
+      color: rgba(161, 161, 161, 0.32);
       font-weight: 500;
       font-family: 'Inter', monospace;
       font-variant-numeric: tabular-nums;
       letter-spacing: -0.01em;
+      padding-top: 2px;
     }
 
     /* Tasks Column */
@@ -476,6 +565,17 @@
     .timeline-track {
       position: relative;
       width: 100%;
+    }
+    
+    .timeline-track::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 120px;
+      background: linear-gradient(180deg, transparent, rgba(18, 18, 18, 0.6));
+      pointer-events: none;
     }
 
     .hour-marker {
@@ -511,13 +611,13 @@
       right: 0;
       background: #1f1f1f;
       border: 1px solid rgba(255, 255, 255, 0.10);
-      border-radius: var(--radius-lg);
-      padding: 10px 12px;
+      border-radius: 10px;
+      padding: 7px 12px 7px 12px;
       cursor: pointer;
       transition: all 140ms cubic-bezier(0.4, 0, 0.2, 1);
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 4px;
       z-index: 1;
       box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
       overflow: hidden;
@@ -526,8 +626,8 @@
 
     .task-block:hover {
       border-color: var(--accent);
-      box-shadow: var(--shadow-md);
-      transform: translateY(-1px);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
+      transform: translateY(-2px);
       z-index: 2;
     }
 
@@ -540,8 +640,8 @@
     }
 
     .task-block[data-primary-tag="work"] {
-      border-left: 3px solid var(--tag-work);
-      padding-left: 14px;
+      border-left: 2px solid var(--tag-work);
+      padding-left: 13px;
     }
 
     .task-block[data-primary-tag="work"].selected {
@@ -549,8 +649,8 @@
     }
 
     .task-block[data-primary-tag="rest"] {
-      border-left: 3px solid var(--tag-rest);
-      padding-left: 14px;
+      border-left: 2px solid var(--tag-rest);
+      padding-left: 13px;
     }
 
     .task-block[data-primary-tag="rest"].selected {
@@ -558,8 +658,8 @@
     }
 
     .task-block[data-primary-tag="food"] {
-      border-left: 3px solid var(--tag-food);
-      padding-left: 14px;
+      border-left: 2px solid var(--tag-food);
+      padding-left: 13px;
     }
 
     .task-block[data-primary-tag="food"].selected {
@@ -574,9 +674,10 @@
       overflow: hidden;
       text-overflow: ellipsis;
       display: -webkit-box;
-      -webkit-line-clamp: 2;
+      -webkit-line-clamp: 1;
       -webkit-box-orient: vertical;
-      line-height: 1.3;
+      line-height: 1.4;
+      max-height: 1.4em;
     }
 
     .task-notes {
@@ -597,6 +698,7 @@
       margin-top: auto;
       font-variant-numeric: tabular-nums;
       opacity: 1;
+      padding-bottom: 1px;
     }
 
     /* Sidebar */
@@ -608,10 +710,10 @@
 
     .panel {
       background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 10px;
       padding: 16px;
-      box-shadow: none;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
     }
 
     .panel h3 {
@@ -918,13 +1020,14 @@
     </header>
 
     <div class="controls">
-      <div class="time-inputs">
+      <!-- Time Range Zone -->
+      <div class="control-group time-inputs">
         <label for="start-time">Start</label>
         <div class="time-picker-wrapper">
           <input type="text" id="start-time" class="time-picker-input" value="06:00" readonly />
           <div class="time-picker-dropdown" id="start-time-dropdown"></div>
         </div>
-        <span style="color: var(--text-subtle);">→</span>
+        <span style="color: var(--text-subtle); opacity: 0.5;">→</span>
         <label for="end-time">End</label>
         <div class="time-picker-wrapper">
           <input type="text" id="end-time" class="time-picker-input" value="23:00" readonly />
@@ -932,19 +1035,30 @@
         </div>
       </div>
       
-      <div class="audio-upload">
-        <label for="notification-audio" class="audio-label">Alert Sound</label>
-        <label for="notification-audio" class="audio-button">
-          <span>Choose File</span>
-          <input type="file" id="notification-audio" accept="audio/*" />
+      <!-- Alerts Zone -->
+      <div class="control-group alerts-group">
+        <div class="audio-upload">
+          <label for="notification-audio" class="audio-label">Alert Sound</label>
+          <label for="notification-audio" class="audio-button">
+            <span>Choose File</span>
+            <input type="file" id="notification-audio" accept="audio/*" />
+          </label>
+          <span id="audio-status" class="audio-status"></span>
+          <button id="audio-remove" class="audio-remove" style="display: none;">×</button>
+        </div>
+        
+        <label class="tts-checkbox">
+          <input type="checkbox" id="tts-enabled" checked>
+          <span>Speak task title</span>
         </label>
-        <span id="audio-status" class="audio-status"></span>
-        <button id="audio-remove" class="audio-remove" style="display: none;">×</button>
       </div>
       
-      <button id="generate-btn" class="btn btn-primary">Generate Schedule</button>
-      <button id="new-task-btn" class="btn btn-primary" style="background: var(--accent);">+ New Task</button>
-      <button id="reset-btn" class="btn btn-danger">Reset</button>
+      <!-- Actions Zone -->
+      <div class="control-group actions-group">
+        <button id="generate-btn" class="btn btn-secondary">Generate Schedule</button>
+        <button id="new-task-btn" class="btn btn-primary">+ New Task</button>
+        <button id="reset-btn" class="btn btn-ghost">Reset</button>
+      </div>
     </div>
 
     <div class="layout-main">
@@ -1053,6 +1167,7 @@
     let boxStartY = 0;
     let notificationAudio = null;
     let lastNotifiedTask = null;
+    let lastCheckMins = -1; // Track last checked minute to catch all tasks
     
     // Tag hierarchy (work highest priority, food lowest)
     const TAG_PRIORITY = { work: 3, rest: 2, food: 1 };
@@ -1061,6 +1176,32 @@
     let history = [];
     let historyIndex = -1;
     const MAX_HISTORY = 50;
+    
+    // TTS
+    const ttsEnabledEl = document.getElementById('tts-enabled');
+    
+    function speak(text) {
+      if (!('speechSynthesis' in window)) return;
+      if (!text) return;
+
+      // Stop any previous speech
+      window.speechSynthesis.cancel();
+
+      const u = new SpeechSynthesisUtterance(text);
+      u.rate = 1;
+      u.pitch = 1;
+      u.volume = 1;
+
+      // Pick a reasonable default voice if available
+      const voices = window.speechSynthesis.getVoices();
+      const preferred = voices.find(v => /en/i.test(v.lang)) || voices[0];
+      if (preferred) u.voice = preferred;
+
+      window.speechSynthesis.speak(u);
+    }
+    
+    // Some browsers load voices async
+    window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
     
     // History management
     function saveToHistory() {
@@ -1251,27 +1392,58 @@
     }
 
     function checkTaskNotifications(now) {
-      if (!notificationAudio) return;
+      const nowMins = now.getHours() * 60 + now.getMinutes();
       
-      const currentTime = formatTime(now);
+      // Initialize on first run
+      if (lastCheckMins === -1) {
+        lastCheckMins = nowMins;
+        return;
+      }
       
-      // Find task that starts at current time
-      const upcomingTask = tasks.find(task => {
-        return task.startTime === currentTime && task.id !== lastNotifiedTask;
+      // Handle midnight wrap
+      let minutesToCheck = [];
+      if (nowMins < lastCheckMins) {
+        // Wrapped at midnight - check from lastCheckMins to 1439, then 0 to nowMins
+        for (let m = lastCheckMins + 1; m <= 1439; m++) minutesToCheck.push(m);
+        for (let m = 0; m <= nowMins; m++) minutesToCheck.push(m);
+      } else {
+        // Normal case - check all minutes between last check and now
+        for (let m = lastCheckMins + 1; m <= nowMins; m++) minutesToCheck.push(m);
+      }
+      
+      // Check each minute we might have missed
+      minutesToCheck.forEach(checkMin => {
+        const checkTime = minutesToTime(checkMin);
+        
+        // Find tasks that start at this minute
+        tasks.forEach(task => {
+          if (task.startTime === checkTime && task.id !== lastNotifiedTask) {
+            console.log('[Notification] Triggering for task:', task.title, 'at', checkTime);
+            
+            // Play audio file alert
+            if (notificationAudio) {
+              notificationAudio.currentTime = 0;
+              notificationAudio.play().catch(() => {});
+            }
+
+            // Speak the task title
+            const ttsOn = !ttsEnabledEl || ttsEnabledEl.checked;
+            if (ttsOn) {
+              speak(task.title);
+            }
+
+            lastNotifiedTask = task.id;
+
+            // Reset notification lock after 2 minutes
+            setTimeout(() => {
+              if (lastNotifiedTask === task.id) lastNotifiedTask = null;
+            }, 120000);
+          }
+        });
       });
       
-      if (upcomingTask) {
-        notificationAudio.currentTime = 0;
-        notificationAudio.play().catch(err => console.log('Audio play failed:', err));
-        lastNotifiedTask = upcomingTask.id;
-        
-        // Reset after 2 minutes so same task can be notified again if needed
-        setTimeout(() => {
-          if (lastNotifiedTask === upcomingTask.id) {
-            lastNotifiedTask = null;
-          }
-        }, 120000);
-      }
+      // Update last check time
+      lastCheckMins = nowMins;
     }
 
     function generateId() {
@@ -1837,10 +2009,10 @@
       }
       
       // Undo/Redo shortcuts
-      if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key === 'z') {
+      if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'z') {
         e.preventDefault();
         undo();
-      } else if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key === 'z') {
+      } else if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'z') {
         e.preventDefault();
         redo();
       }
@@ -1911,10 +2083,36 @@
     // Cancel box selection if window loses focus
     window.addEventListener('blur', cancelBoxSelection);
 
+    // Force time update when page becomes visible (handles system time changes)
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) {
+        updateCurrentTime();
+        lastCheckMins = -1; // Reset notification tracker
+      }
+    });
+    
+    // Periodically check if system time has jumped
+    let lastUpdateTime = Date.now();
+    function checkTimeJump() {
+      const now = Date.now();
+      const elapsed = now - lastUpdateTime;
+      
+      // If more than 2 seconds have passed since last update, time may have changed
+      if (elapsed > 2000 || elapsed < 0) {
+        updateCurrentTime();
+        lastCheckMins = -1; // Reset notification tracker
+      }
+      
+      lastUpdateTime = now;
+    }
+    
     // Initialize
     window.addEventListener('load', function() {
       updateCurrentTime();
-      setInterval(updateCurrentTime, 1000);
+      setInterval(() => {
+        updateCurrentTime();
+        checkTimeJump();
+      }, 1000);
       loadTasks();
       loadTimeSettings();
       loadAudioFile();
