@@ -1,0 +1,1000 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Simple Day Scheduler</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root {
+      --bg: #ffffff;
+      --bg-soft: #f7f7f5;
+      --card: #ffffff;
+      --accent: #2383e2;
+      --accent-hover: #1a6bc5;
+      --text-main: #37352f;
+      --text-subtle: #787774;
+      --border: #e9e9e7;
+      --border-hover: #d3d3d1;
+      --radius: 3px;
+      --shadow: 0 1px 3px rgba(15, 15, 15, 0.1);
+      --shadow-hover: 0 2px 6px rgba(15, 15, 15, 0.15);
+      --transition: 120ms ease;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, "Apple Color Emoji", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol";
+      background: var(--bg-soft);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 40px 20px;
+      line-height: 1.5;
+    }
+
+    .app-shell {
+      max-width: 1100px;
+      width: 100%;
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 48px 60px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 32px;
+    }
+
+    @media (max-width: 768px) {
+      body {
+        padding: 20px 12px;
+      }
+      .app-shell {
+        padding: 32px 24px;
+        gap: 24px;
+      }
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo-pill {
+      width: 36px;
+      height: 36px;
+      border-radius: var(--radius);
+      background: var(--text-main);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: 600;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+
+    .title-block h1 {
+      font-size: 1.4rem;
+      font-weight: 600;
+      color: var(--text-main);
+      margin-bottom: 2px;
+    }
+
+    .title-block p {
+      font-size: 0.875rem;
+      color: var(--text-subtle);
+    }
+
+    .current-time {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 4px;
+      font-size: 0.875rem;
+    }
+
+    .current-time-label {
+      color: var(--text-subtle);
+      font-size: 0.8125rem;
+    }
+
+    .current-time-value {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      color: var(--text-main);
+      font-size: 0.875rem;
+      font-weight: 500;
+    }
+
+    .controls-card {
+      background: var(--bg-soft);
+      border-radius: var(--radius);
+      padding: 20px;
+      border: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(240px, auto) minmax(140px, auto);
+      gap: 20px;
+      align-items: end;
+    }
+
+    @media (max-width: 900px) {
+      .controls-card {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 16px;
+      }
+      .current-time {
+        align-items: flex-start;
+      }
+      header {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+
+    .question {
+      font-size: 0.9375rem;
+      margin-bottom: 4px;
+      font-weight: 500;
+    }
+
+    .helper-text {
+      font-size: 0.8125rem;
+      color: var(--text-subtle);
+      line-height: 1.4;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    label {
+      font-size: 0.8125rem;
+      color: var(--text-subtle);
+      font-weight: 500;
+    }
+
+    input[type="time"] {
+      background: var(--card);
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 8px 12px;
+      font-size: 0.875rem;
+      outline: none;
+      width: 100%;
+      transition: border-color var(--transition), box-shadow var(--transition);
+    }
+
+    input[type="time"]:hover {
+      border-color: var(--border-hover);
+    }
+
+    input[type="time"]:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px var(--accent);
+    }
+
+    .btn-primary {
+      border: none;
+      outline: none;
+      cursor: pointer;
+      border-radius: var(--radius);
+      padding: 8px 16px;
+      font-size: 0.875rem;
+      font-weight: 500;
+      background: var(--accent);
+      color: white;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background var(--transition);
+      white-space: nowrap;
+      width: 100%;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary span.icon {
+      font-size: 0.875rem;
+      line-height: 1;
+    }
+
+    .message {
+      font-size: 0.8125rem;
+      min-height: 1.2em;
+      margin-top: 6px;
+    }
+
+    .message.error {
+      color: #eb5757;
+    }
+
+    .message.ok {
+      color: #00b300;
+    }
+
+    .layout-main {
+      display: grid;
+      grid-template-columns: 1fr 300px;
+      gap: 24px;
+      align-items: flex-start;
+    }
+
+    @media (max-width: 1000px) {
+      .layout-main {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .schedule-panel {
+      background: var(--card);
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      padding: 20px;
+      min-height: 300px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .panel-header h2 {
+      font-size: 1.125rem;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .panel-header span {
+      font-size: 0.8125rem;
+      color: var(--text-subtle);
+    }
+
+    .slots-scroll {
+      position: relative;
+      overflow-x: auto;
+      overflow-y: hidden;
+      margin: 0 -20px;
+      padding: 0 20px 8px;
+    }
+
+    .slots-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 12px;
+      min-height: 140px;
+    }
+
+    @media (max-width: 768px) {
+      .slots-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .slot {
+      background: var(--bg-soft);
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      cursor: pointer;
+      position: relative;
+      transition: border-color var(--transition),
+                  box-shadow var(--transition),
+                  background var(--transition);
+      text-align: left;
+    }
+
+    .slot:hover {
+      background: var(--card);
+      border-color: var(--border-hover);
+      box-shadow: var(--shadow-hover);
+    }
+
+    .slot-time {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: 0.75rem;
+      color: var(--text-subtle);
+      font-weight: 500;
+    }
+
+    .slot-time span.range {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+
+    .slot-time span.label {
+      font-size: 0.6875rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .slot-task {
+      font-size: 0.875rem;
+      color: var(--text-main);
+      min-height: 2.5em;
+      line-height: 1.4;
+      word-wrap: break-word;
+      overflow-wrap: anywhere;
+    }
+
+    .slot-placeholder {
+      color: var(--text-subtle);
+      font-style: normal;
+    }
+
+    .slot-tag-pill {
+      font-size: 0.75rem;
+      align-self: flex-start;
+      padding: 4px 8px;
+      border-radius: var(--radius);
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-subtle);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 500;
+    }
+
+    .slot-tag-pill span.dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 2px;
+      background: var(--border);
+    }
+
+    .slot.tag-work {
+      background: rgba(219, 234, 254, 0.3);
+      border-color: rgba(59, 130, 246, 0.4);
+    }
+
+    .slot.tag-rest {
+      background: rgba(254, 226, 226, 0.3);
+      border-color: rgba(239, 68, 68, 0.4);
+    }
+
+    .slot.tag-food {
+      background: rgba(220, 252, 231, 0.3);
+      border-color: rgba(34, 197, 94, 0.4);
+    }
+
+    .slot.tag-work .slot-tag-pill {
+      background: rgba(219, 234, 254, 0.6);
+      color: #1e40af;
+    }
+
+    .slot.tag-work .slot-tag-pill span.dot {
+      background: #3b82f6;
+    }
+
+    .slot.tag-rest .slot-tag-pill {
+      background: rgba(254, 226, 226, 0.6);
+      color: #991b1b;
+    }
+
+    .slot.tag-rest .slot-tag-pill span.dot {
+      background: #ef4444;
+    }
+
+    .slot.tag-food .slot-tag-pill {
+      background: rgba(220, 252, 231, 0.6);
+      color: #166534;
+    }
+
+    .slot.tag-food .slot-tag-pill span.dot {
+      background: #22c55e;
+    }
+
+    .legend-panel {
+      background: var(--card);
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      font-size: 0.875rem;
+    }
+
+    .legend-panel h3 {
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--text-main);
+      margin-bottom: 4px;
+    }
+
+    .legend-row {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .legend-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      background: var(--bg-soft);
+    }
+
+    .legend-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 2px;
+      flex-shrink: 0;
+    }
+
+    .legend-dot.work {
+      background: #3b82f6;
+    }
+
+    .legend-dot.rest {
+      background: #ef4444;
+    }
+
+    .legend-dot.food {
+      background: #22c55e;
+    }
+
+    .legend-text {
+      font-size: 0.875rem;
+      color: var(--text-main);
+      font-weight: 500;
+    }
+
+    .legend-body {
+      font-size: 0.8125rem;
+      color: var(--text-subtle);
+      line-height: 1.5;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(55, 53, 47, 0.4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 30;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity var(--transition);
+      backdrop-filter: blur(4px);
+    }
+
+    .modal-backdrop.visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 500px;
+      background: var(--card);
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      box-shadow: 0 16px 70px rgba(0, 0, 0, 0.2);
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .modal-title {
+      font-size: 1.125rem;
+      font-weight: 600;
+      color: var(--text-main);
+      margin-bottom: 4px;
+    }
+
+    .modal-time {
+      font-size: 0.8125rem;
+      color: var(--text-subtle);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+
+    .btn-icon {
+      border: none;
+      outline: none;
+      cursor: pointer;
+      width: 28px;
+      height: 28px;
+      border-radius: var(--radius);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      background: transparent;
+      color: var(--text-subtle);
+      transition: background var(--transition), color var(--transition);
+      flex-shrink: 0;
+    }
+
+    .btn-icon:hover {
+      background: var(--bg-soft);
+      color: var(--text-main);
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 100px;
+      resize: vertical;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text-main);
+      padding: 10px 12px;
+      font-size: 0.875rem;
+      outline: none;
+      font-family: inherit;
+      line-height: 1.5;
+      transition: border-color var(--transition), box-shadow var(--transition);
+    }
+
+    textarea:hover {
+      border-color: var(--border-hover);
+    }
+
+    textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px var(--accent);
+    }
+
+    select {
+      width: 100%;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text-main);
+      padding: 8px 12px;
+      font-size: 0.875rem;
+      outline: none;
+      transition: border-color var(--transition), box-shadow var(--transition);
+      cursor: pointer;
+    }
+
+    select:hover {
+      border-color: var(--border-hover);
+    }
+
+    select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px var(--accent);
+    }
+
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .btn-text {
+      border: none;
+      background: transparent;
+      color: var(--text-subtle);
+      font-size: 0.875rem;
+      padding: 8px 12px;
+      border-radius: var(--radius);
+      cursor: pointer;
+      font-weight: 500;
+      transition: background var(--transition), color var(--transition);
+    }
+
+    .btn-text:hover {
+      background: var(--bg-soft);
+      color: var(--text-main);
+    }
+
+    .btn-small {
+      padding: 8px 16px;
+      font-size: 0.875rem;
+      border-radius: var(--radius);
+      border: none;
+      cursor: pointer;
+      background: var(--accent);
+      color: white;
+      font-weight: 500;
+      transition: background var(--transition);
+    }
+
+    .btn-small:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-small:active {
+      transform: scale(0.98);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header>
+      <div class="brand">
+        <div class="logo-pill">T</div>
+        <div class="title-block">
+          <h1>Today Planner</h1>
+          <p>Map the rest of your day in a few clicks.</p>
+        </div>
+      </div>
+      <div class="current-time">
+        <span class="current-time-label">Current time</span>
+        <span id="current-time" class="current-time-value">--:--</span>
+      </div>
+    </header>
+
+    <section class="controls-card">
+      <div>
+        <p class="question">Until what time do you plan to work today?</p>
+        <p class="helper-text">Pick a rough end time. The planner will create one hour blocks from now until then.</p>
+      </div>
+      <div class="field-group">
+        <label for="end-time-input">Planned end time</label>
+        <input type="time" id="end-time-input" />
+      </div>
+      <div class="field-group" style="align-self:flex-end;">
+        <button id="generate-btn" class="btn-primary">
+          <span class="icon">⏱</span>
+          <span>Generate schedule</span>
+        </button>
+        <div id="status-message" class="message"></div>
+      </div>
+    </section>
+
+    <section class="layout-main">
+      <div class="schedule-panel">
+        <div class="panel-header">
+          <h2>Time slots</h2>
+          <span id="slots-summary">No schedule yet.</span>
+        </div>
+        <div class="slots-scroll">
+          <div id="slots-row" class="slots-row">
+            <!-- Slots will be injected here -->
+          </div>
+        </div>
+      </div>
+
+      <aside class="legend-panel">
+        <h3>Color tags</h3>
+        <div class="legend-row">
+          <div class="legend-pill">
+            <span class="legend-dot work"></span>
+            <span class="legend-text">Work</span>
+          </div>
+          <div class="legend-pill">
+            <span class="legend-dot rest"></span>
+            <span class="legend-text">Rest</span>
+          </div>
+          <div class="legend-pill">
+            <span class="legend-dot food"></span>
+            <span class="legend-text">Food</span>
+          </div>
+        </div>
+        <p class="legend-body">
+          Click any time slot to add what you want to do. Pick a tag if you want the slot to be colored. Leave it untagged for a neutral block.
+        </p>
+      </aside>
+    </section>
+  </div>
+
+  <div id="modal-backdrop" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <div class="modal-title">Edit time slot</div>
+          <div id="modal-time-range" class="modal-time"></div>
+        </div>
+        <button id="modal-close" class="btn-icon" aria-label="Close">×</button>
+      </div>
+
+      <div class="field-group">
+        <label for="task-input">What will you do in this hour?</label>
+        <textarea id="task-input" placeholder="Write your focus, task or intention for this block..."></textarea>
+      </div>
+
+      <div class="field-group">
+        <label for="tag-select">Optional tag</label>
+        <select id="tag-select">
+          <option value="">No tag</option>
+          <option value="work">Work (blue)</option>
+          <option value="rest">Rest (red)</option>
+          <option value="food">Food (green)</option>
+        </select>
+      </div>
+
+      <div class="modal-footer">
+        <button id="modal-cancel" class="btn-text">Cancel</button>
+        <button id="modal-save" class="btn-small">Save slot</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const currentTimeEl = document.getElementById("current-time");
+    const endTimeInput = document.getElementById("end-time-input");
+    const generateBtn = document.getElementById("generate-btn");
+    const statusMessage = document.getElementById("status-message");
+    const slotsRow = document.getElementById("slots-row");
+    const slotsSummary = document.getElementById("slots-summary");
+
+    const modalBackdrop = document.getElementById("modal-backdrop");
+    const modalTimeRange = document.getElementById("modal-time-range");
+    const modalClose = document.getElementById("modal-close");
+    const modalCancel = document.getElementById("modal-cancel");
+    const modalSave = document.getElementById("modal-save");
+    const taskInput = document.getElementById("task-input");
+    const tagSelect = document.getElementById("tag-select");
+
+    let activeSlotElement = null;
+
+    function pad(num) {
+      return num.toString().padStart(2, "0");
+    }
+
+    function formatTime(date) {
+      const hours = date.getHours();
+      const minutes = date.getMinutes();
+      return pad(hours) + ":" + pad(minutes);
+    }
+
+    function updateCurrentTime() {
+      const now = new Date();
+      currentTimeEl.textContent = formatTime(now);
+    }
+
+    function setDefaultEndTime() {
+      const now = new Date();
+      const defaultEnd = new Date(now);
+      defaultEnd.setHours(22, 0, 0, 0);
+      if (defaultEnd <= now) {
+        defaultEnd.setDate(defaultEnd.getDate() + 1);
+      }
+      const h = pad(defaultEnd.getHours());
+      const m = pad(defaultEnd.getMinutes());
+      endTimeInput.value = h + ":" + m;
+    }
+
+    function clearSlots() {
+      while (slotsRow.firstChild) {
+        slotsRow.removeChild(slotsRow.firstChild);
+      }
+    }
+
+    function openModalForSlot(slotEl) {
+      activeSlotElement = slotEl;
+      const start = new Date(parseInt(slotEl.dataset.start, 10));
+      const end = new Date(parseInt(slotEl.dataset.end, 10));
+      modalTimeRange.textContent = formatTime(start) + " - " + formatTime(end);
+
+      const existingTask = slotEl.dataset.task || "";
+      const existingTag = slotEl.dataset.tag || "";
+      taskInput.value = existingTask;
+      tagSelect.value = existingTag;
+
+      modalBackdrop.classList.add("visible");
+      taskInput.focus();
+    }
+
+    function closeModal() {
+      modalBackdrop.classList.remove("visible");
+      activeSlotElement = null;
+    }
+
+    function applyTagClass(slotEl, tag) {
+      slotEl.classList.remove("tag-work", "tag-rest", "tag-food");
+      if (tag === "work") {
+        slotEl.classList.add("tag-work");
+      } else if (tag === "rest") {
+        slotEl.classList.add("tag-rest");
+      } else if (tag === "food") {
+        slotEl.classList.add("tag-food");
+      }
+    }
+
+    function handleSaveModal() {
+      if (!activeSlotElement) return;
+      const text = taskInput.value.trim();
+      const tag = tagSelect.value;
+
+      activeSlotElement.dataset.task = text;
+      activeSlotElement.dataset.tag = tag;
+
+      const taskEl = activeSlotElement.querySelector(".slot-task");
+      if (text) {
+        taskEl.textContent = text;
+        taskEl.classList.remove("slot-placeholder");
+      } else {
+        taskEl.textContent = "Click to add a plan.";
+        taskEl.classList.add("slot-placeholder");
+      }
+
+      const tagPill = activeSlotElement.querySelector(".slot-tag-pill");
+      if (tag === "work") {
+        tagPill.innerHTML = '<span class="dot"></span><span>Work</span>';
+      } else if (tag === "rest") {
+        tagPill.innerHTML = '<span class="dot"></span><span>Rest</span>';
+      } else if (tag === "food") {
+        tagPill.innerHTML = '<span class="dot"></span><span>Food</span>';
+      } else {
+        tagPill.innerHTML = '<span class="dot"></span><span>No tag</span>';
+      }
+
+      applyTagClass(activeSlotElement, tag);
+      closeModal();
+    }
+
+    function createSlot(start, end) {
+      const slot = document.createElement("button");
+      slot.type = "button";
+      slot.className = "slot";
+      slot.dataset.start = start.getTime().toString();
+      slot.dataset.end = end.getTime().toString();
+      slot.dataset.task = "";
+      slot.dataset.tag = "";
+
+      const timeDiv = document.createElement("div");
+      timeDiv.className = "slot-time";
+      const rangeSpan = document.createElement("span");
+      rangeSpan.className = "range";
+      rangeSpan.textContent = formatTime(start) + " - " + formatTime(end);
+      const labelSpan = document.createElement("span");
+      labelSpan.className = "label";
+      labelSpan.textContent = "Empty";
+      timeDiv.appendChild(rangeSpan);
+      timeDiv.appendChild(labelSpan);
+
+      const taskDiv = document.createElement("div");
+      taskDiv.className = "slot-task slot-placeholder";
+      taskDiv.textContent = "Click to add a plan.";
+
+      const tagPill = document.createElement("div");
+      tagPill.className = "slot-tag-pill";
+      tagPill.innerHTML = '<span class="dot"></span><span>No tag</span>';
+
+      slot.appendChild(timeDiv);
+      slot.appendChild(taskDiv);
+      slot.appendChild(tagPill);
+
+      slot.addEventListener("click", function () {
+        openModalForSlot(slot);
+      });
+
+      slotsRow.appendChild(slot);
+    }
+
+    function generateSchedule() {
+      statusMessage.textContent = "";
+      statusMessage.className = "message";
+
+      const now = new Date();
+      const timeStr = endTimeInput.value;
+      if (!timeStr) {
+        statusMessage.textContent = "Please pick an end time.";
+        statusMessage.classList.add("error");
+        return;
+      }
+
+      const parts = timeStr.split(":");
+      if (parts.length !== 2) {
+        statusMessage.textContent = "Time format looks invalid.";
+        statusMessage.classList.add("error");
+        return;
+      }
+
+      const endHours = parseInt(parts[0], 10);
+      const endMinutes = parseInt(parts[1], 10);
+      if (Number.isNaN(endHours) || Number.isNaN(endMinutes)) {
+        statusMessage.textContent = "Time format looks invalid.";
+        statusMessage.classList.add("error");
+        return;
+      }
+
+      const end = new Date(now);
+      end.setHours(endHours, endMinutes, 0, 0);
+
+      if (end <= now) {
+        statusMessage.textContent = "End time must be later than the current time.";
+        statusMessage.classList.add("error");
+        return;
+      }
+
+      clearSlots();
+
+      let slotStart = new Date(now);
+      const blocks = [];
+      while (slotStart < end) {
+        let slotEnd = new Date(slotStart.getTime() + 60 * 60 * 1000);
+        if (slotEnd > end) {
+          slotEnd = new Date(end);
+        }
+        createSlot(slotStart, slotEnd);
+        blocks.push({ start: new Date(slotStart), end: new Date(slotEnd) });
+        slotStart = slotEnd;
+      }
+
+      if (blocks.length === 0) {
+        slotsSummary.textContent = "No slots could be created.";
+      } else {
+        slotsSummary.textContent =
+          "From " + formatTime(blocks[0].start) + " to " + formatTime(blocks[blocks.length - 1].end) +
+          " (" + blocks.length + " block" + (blocks.length > 1 ? "s" : "") + ").";
+      }
+
+      statusMessage.textContent = "Schedule created. Tap any slot to plan it.";
+      statusMessage.classList.add("ok");
+    }
+
+    window.addEventListener("load", function () {
+      updateCurrentTime();
+      setInterval(updateCurrentTime, 1000);
+      setDefaultEndTime();
+    });
+
+    generateBtn.addEventListener("click", generateSchedule);
+
+    modalClose.addEventListener("click", closeModal);
+    modalCancel.addEventListener("click", closeModal);
+    modalSave.addEventListener("click", handleSaveModal);
+
+    modalBackdrop.addEventListener("click", function (event) {
+      if (event.target === modalBackdrop) {
+        closeModal();
+      }
+    });
+
+    document.addEventListener("keydown", function (event) {
+      if (event.key === "Escape" && modalBackdrop.classList.contains("visible")) {
+        closeModal();
+      }
+    });
+  </script>
+</body>
+</html>
