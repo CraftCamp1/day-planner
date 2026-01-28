@@ -4,26 +4,31 @@
   <meta charset="UTF-8" />
   <title>Day Planner</title>
   <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #0a0a0a;
-      --bg-soft: #1a1a1a;
-      --card: #1f1f1f;
-      --accent: #2383e2;
-      --accent-hover: #1a6bc5;
-      --text-main: #f5f5f5;
-      --text-subtle: #b0b0b0;
-      --border: #333333;
-      --border-hover: #4a4a4a;
-      --radius: 4px;
-      --shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
-      --shadow-hover: 0 4px 12px rgba(0, 0, 0, 0.4);
-      --transition: 120ms ease;
+      --bg: #0c0c0c;
+      --bg-elevated: #151515;
+      --card: #1c1c1c;
+      --card-elevated: #232323;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --text-main: #e5e5e5;
+      --text-subtle: #a1a1a1;
+      --border: #2a2a2a;
+      --border-subtle: #1f1f1f;
+      --radius-sm: 6px;
+      --radius-md: 8px;
+      --radius-lg: 12px;
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.3);
+      --shadow-md: 0 4px 8px rgba(0, 0, 0, 0.4);
+      --transition: 150ms cubic-bezier(0.4, 0, 0.2, 1);
       --hour-height: 60px;
       --tag-work: #3b82f6;
       --tag-rest: #ef4444;
       --tag-food: #22c55e;
-      --tag-none: #6b7280;
     }
 
     * {
@@ -33,14 +38,17 @@
     }
 
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, "Apple Color Emoji", Arial, sans-serif;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
       background: var(--bg);
       color: var(--text-main);
       min-height: 100vh;
-      padding: 20px;
+      padding: 24px;
       line-height: 1.5;
       user-select: none;
       cursor: crosshair;
+      font-size: 14px;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
     }
 
     .app-shell {
@@ -49,18 +57,19 @@
       display: flex;
       flex-direction: column;
       gap: 24px;
+      background: var(--bg-elevated);
+      border-radius: var(--radius-lg);
+      padding: 24px;
     }
 
     header {
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 16px;
-      padding: 20px 24px;
-      background: var(--card);
-      border-radius: var(--radius);
-      border: 1px solid var(--border);
+      padding: 0 0 16px 0;
+      background: transparent;
+      border-bottom: none;
+      margin-bottom: 0;
     }
 
     .brand {
@@ -70,108 +79,223 @@
     }
 
     .logo-pill {
-      width: 36px;
-      height: 36px;
-      border-radius: var(--radius);
+      width: 28px;
+      height: 28px;
+      border-radius: var(--radius-sm);
       background: var(--accent);
       display: flex;
       align-items: center;
       justify-content: center;
       color: white;
       font-weight: 600;
-      font-size: 16px;
+      font-size: 14px;
     }
 
     .title-block h1 {
-      font-size: 1.25rem;
+      font-size: 18px;
       font-weight: 600;
       color: var(--text-main);
-    }
-
-    .title-block p {
-      font-size: 0.875rem;
-      color: var(--text-subtle);
+      letter-spacing: -0.02em;
     }
 
     .current-time {
       display: flex;
       align-items: center;
       gap: 8px;
-      font-size: 0.875rem;
       padding: 6px 12px;
-      background: var(--bg-soft);
-      border-radius: var(--radius);
-      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.03);
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      font-size: 12px;
+      opacity: 0.7;
     }
 
     .current-time-label {
       color: var(--text-subtle);
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      font-weight: 500;
     }
 
     .current-time-value {
-      font-family: ui-monospace, monospace;
+      font-family: 'Inter', monospace;
       color: var(--text-main);
-      font-weight: 600;
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
     }
 
     .controls {
       display: flex;
       gap: 12px;
-      padding: 16px 24px;
-      background: var(--card);
-      border-radius: var(--radius);
-      border: 1px solid var(--border);
-      flex-wrap: wrap;
       align-items: center;
+      flex-wrap: wrap;
     }
 
-    .controls label {
-      font-size: 0.875rem;
+    .time-inputs {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 14px;
+      background: var(--card);
+      border-radius: var(--radius-lg);
+      border: none;
+    }
+
+    .time-inputs label {
+      font-size: 11px;
       color: var(--text-subtle);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      line-height: 1;
+      padding-top: 2px;
     }
 
-    input[type="time"],
-    input[type="number"] {
-      background: var(--bg-soft);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
+    .time-inputs > span {
+      line-height: 1;
+      font-size: 16px;
+    }
+
+    /* Custom Time Picker */
+    .time-picker-wrapper {
+      position: relative;
+      display: inline-block;
+    }
+
+    .time-picker-input {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid transparent;
       color: var(--text-main);
       padding: 6px 10px;
-      font-size: 0.875rem;
+      font-size: 13px;
       outline: none;
+      font-family: 'Inter', monospace;
+      font-variant-numeric: tabular-nums;
+      border-radius: var(--radius-md);
+      transition: all 140ms cubic-bezier(0.4, 0, 0.2, 1);
+      cursor: pointer;
+      min-width: 70px;
+      text-align: center;
     }
 
-    input[type="time"]:focus,
-    input[type="number"]:focus {
+    .time-picker-input:hover {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(255, 255, 255, 0.1);
+    }
+
+    .time-picker-input:focus {
+      background: rgba(255, 255, 255, 0.08);
       border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+    }
+
+    .time-picker-dropdown {
+      position: absolute;
+      top: calc(100% + 4px);
+      left: 0;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+      z-index: 1000;
+      display: none;
+      padding: 8px;
+      min-width: 180px;
+    }
+
+    .time-picker-dropdown.active {
+      display: flex;
+      gap: 8px;
+    }
+
+    .time-picker-column {
+      flex: 1;
+      max-height: 200px;
+      overflow-y: auto;
+      scrollbar-width: thin;
+      scrollbar-color: var(--border) transparent;
+    }
+
+    .time-picker-column::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .time-picker-column::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    .time-picker-column::-webkit-scrollbar-thumb {
+      background: var(--border);
+      border-radius: 3px;
+    }
+
+    .time-picker-option {
+      padding: 6px 10px;
+      text-align: center;
+      cursor: pointer;
+      border-radius: var(--radius-md);
+      font-size: 13px;
+      color: var(--text-main);
+      transition: all 140ms cubic-bezier(0.4, 0, 0.2, 1);
+      font-family: 'Inter', monospace;
+    }
+
+    .time-picker-option:hover {
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .time-picker-option.selected {
+      background: var(--accent);
+      color: white;
+    }
+
+    input[type="number"] {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid transparent;
+      color: var(--text-main);
+      padding: 6px 10px;
+      font-size: 13px;
+      outline: none;
+      font-family: 'Inter', monospace;
+      font-variant-numeric: tabular-nums;
+      border-radius: var(--radius-md);
+      transition: all 140ms cubic-bezier(0.4, 0, 0.2, 1);
     }
 
     .btn {
-      padding: 6px 16px;
-      border-radius: var(--radius);
+      padding: 8px 16px;
+      border-radius: var(--radius-lg);
       border: none;
-      font-size: 0.875rem;
+      font-size: 13px;
       font-weight: 500;
       cursor: pointer;
-      transition: all var(--transition);
+      transition: all 140ms cubic-bezier(0.4, 0, 0.2, 1);
+      font-family: 'Inter', sans-serif;
     }
 
     .btn-primary {
       background: var(--accent);
       color: white;
+      box-shadow: var(--shadow-sm);
     }
 
     .btn-primary:hover {
       background: var(--accent-hover);
+      transform: translateY(-1px);
+      box-shadow: var(--shadow-md);
     }
 
     .btn-danger {
-      background: #dc2626;
-      color: white;
+      background: transparent;
+      color: var(--text-subtle);
+      border: none;
     }
 
     .btn-danger:hover {
-      background: #b91c1c;
+      background: var(--card);
+      color: var(--text-main);
+      border-color: var(--border);
     }
 
     .layout-main {
@@ -191,9 +315,12 @@
     .timeline-container {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: var(--radius);
+      border-radius: var(--radius-lg);
       padding: 20px;
       overflow: auto;
+      box-shadow: var(--shadow-sm);
+      position: relative;
+      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.2);
     }
 
     .timeline-wrapper {
@@ -203,25 +330,39 @@
       position: relative;
     }
 
+    .timeline-wrapper:empty::after,
+    .timeline-wrapper.empty::after {
+      content: 'Drag to create a task';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      color: var(--text-subtle);
+      opacity: 0.3;
+      font-size: 14px;
+      pointer-events: none;
+    }
+
     /* Time Labels Column */
     .time-labels {
       display: flex;
       flex-direction: column;
       width: 80px;
       flex-shrink: 0;
-      border-right: 2px solid var(--border);
+      border-right: 1px solid rgba(255, 255, 255, 0.06);
       padding-right: 12px;
     }
 
     .time-label {
       height: var(--hour-height);
       display: flex;
-      align-items: flex-start;
-      font-size: 0.75rem;
+      align-items: center;
+      font-size: 11px;
       color: var(--text-subtle);
       font-weight: 500;
-      padding-top: 2px;
-      font-family: ui-monospace, monospace;
+      font-family: 'Inter', monospace;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.01em;
     }
 
     /* Tasks Column */
@@ -234,25 +375,32 @@
       padding-left: 16px;
     }
 
+    .hour-row {
+      height: var(--hour-height);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+      position: relative;
+      display: flex;
+      align-items: stretch;
+      transition: background 140ms cubic-bezier(0.4, 0, 0.2, 1);
+      cursor: pointer;
+      background: rgba(255, 255, 255, 0.01);
+    }
+
+    .hour-row:hover {
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .hour-row:last-child {
+      border-bottom: 1px solid var(--border);
+    }
+
     /* Selection Box */
     .selection-box {
       position: fixed;
       border: 2px solid var(--accent);
-      background: rgba(35, 131, 226, 0.1);
+      background: rgba(59, 130, 246, 0.1);
       pointer-events: none;
       z-index: 1000;
-    }
-
-    .hour-row {
-      height: var(--hour-height);
-      border-bottom: 1px solid var(--border);
-      position: relative;
-      display: flex;
-      align-items: stretch;
-    }
-
-    .hour-row:last-child {
-      border-bottom: none;
     }
 
     /* Task Block */
@@ -260,86 +408,74 @@
       position: absolute;
       left: 0;
       right: 0;
-      background: var(--bg-soft);
-      border: 2px solid var(--border);
-      border-radius: var(--radius);
-      padding: 8px 12px;
+      background: var(--card-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 10px 12px;
       cursor: pointer;
-      transition: all var(--transition);
+      transition: all 140ms cubic-bezier(0.4, 0, 0.2, 1);
       display: flex;
       flex-direction: column;
-      gap: 4px;
+      gap: 6px;
       overflow: hidden;
       z-index: 1;
+      box-shadow: var(--shadow-sm);
     }
 
     .task-block:hover {
-      border-color: var(--border-hover);
-      box-shadow: var(--shadow-hover);
+      border-color: var(--accent);
+      box-shadow: var(--shadow-md);
+      transform: translateY(-1px);
       z-index: 2;
     }
 
     .task-block.selected {
       border-color: var(--accent);
-      background: rgba(35, 131, 226, 0.1);
+      background: rgba(59, 130, 246, 0.1);
     }
 
     .task-block.tag-work {
-      background: rgba(59, 130, 246, 0.2);
-      border-color: var(--tag-work);
+      background: rgba(59, 130, 246, 0.08);
+      border-color: rgba(59, 130, 246, 0.3);
     }
 
     .task-block.tag-rest {
-      background: rgba(239, 68, 68, 0.2);
-      border-color: var(--tag-rest);
+      background: rgba(239, 68, 68, 0.08);
+      border-color: rgba(239, 68, 68, 0.3);
     }
 
     .task-block.tag-food {
-      background: rgba(34, 197, 94, 0.2);
-      border-color: var(--tag-food);
+      background: rgba(34, 197, 94, 0.08);
+      border-color: rgba(34, 197, 94, 0.3);
     }
 
     .task-title {
-      font-size: 0.875rem;
-      font-weight: 600;
+      font-size: 13px;
+      font-weight: 500;
       color: var(--text-main);
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
+      letter-spacing: -0.01em;
     }
 
     .task-notes {
-      font-size: 0.75rem;
+      font-size: 12px;
       color: var(--text-subtle);
       overflow: hidden;
       text-overflow: ellipsis;
       display: -webkit-box;
       -webkit-line-clamp: 2;
       -webkit-box-orient: vertical;
-      line-height: 1.3;
+      line-height: 1.4;
     }
 
     .task-time {
-      font-size: 0.6875rem;
+      font-size: 11px;
       color: var(--text-subtle);
-      font-family: ui-monospace, monospace;
+      font-family: 'Inter', monospace;
       margin-top: auto;
-    }
-
-    .task-block.empty {
-      background: transparent;
-      border: 1px dashed var(--border);
-      opacity: 0.5;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 0.75rem;
-      color: var(--text-subtle);
-    }
-
-    .task-block.empty:hover {
-      opacity: 1;
-      border-style: solid;
+      font-variant-numeric: tabular-nums;
     }
 
     /* Sidebar */
@@ -351,59 +487,75 @@
 
     .panel {
       background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
+      border: none;
+      border-radius: var(--radius-lg);
       padding: 16px;
+      box-shadow: none;
     }
 
     .panel h3 {
-      font-size: 0.875rem;
+      font-size: 11px;
       font-weight: 600;
       margin-bottom: 12px;
       color: var(--text-main);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
     }
 
     .tag-list {
       display: flex;
-      flex-direction: column;
-      gap: 8px;
+      flex-wrap: wrap;
+      gap: 6px;
     }
 
     .tag-item {
-      display: flex;
+      display: inline-flex;
       align-items: center;
-      gap: 8px;
-      padding: 8px;
-      border-radius: var(--radius);
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 999px;
       cursor: pointer;
-      transition: background var(--transition);
+      transition: all 140ms cubic-bezier(0.4, 0, 0.2, 1);
       border: 1px solid transparent;
+      background: transparent;
+      font-size: 12px;
     }
 
     .tag-item:hover {
-      background: var(--bg-soft);
+      background: var(--card-elevated);
+      border-color: rgba(255, 255, 255, 0.06);
+      transform: translateY(-1px);
     }
 
     .tag-item.active {
-      background: var(--bg-soft);
-      border-color: var(--border);
+      background: var(--card-elevated);
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px var(--accent);
     }
 
     .tag-color {
-      width: 16px;
-      height: 16px;
-      border-radius: 3px;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
       flex-shrink: 0;
     }
 
     .tag-color.work { background: var(--tag-work); }
     .tag-color.rest { background: var(--tag-rest); }
     .tag-color.food { background: var(--tag-food); }
-    .tag-color.none { background: var(--tag-none); }
+    .tag-color.none { background: var(--text-subtle); }
 
     .tag-name {
-      font-size: 0.875rem;
+      font-size: 12px;
       color: var(--text-main);
+      font-weight: 500;
+    }
+
+    .instructions {
+      font-size: 11px;
+      color: var(--text-subtle);
+      line-height: 1.6;
+      opacity: 0.8;
     }
 
     /* Modal */
@@ -431,8 +583,8 @@
       width: 100%;
       max-width: 500px;
       background: var(--card);
-      border-radius: var(--radius);
-      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      border: none;
       box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
       padding: 24px;
       display: flex;
@@ -447,15 +599,15 @@
     }
 
     .modal-title {
-      font-size: 1.125rem;
+      font-size: 16px;
       font-weight: 600;
       color: var(--text-main);
     }
 
     .modal-time {
-      font-size: 0.8125rem;
+      font-size: 12px;
       color: var(--text-subtle);
-      font-family: ui-monospace, monospace;
+      font-family: 'Inter', monospace;
       margin-top: 4px;
     }
 
@@ -464,7 +616,7 @@
       border: none;
       width: 32px;
       height: 32px;
-      border-radius: var(--radius);
+      border-radius: var(--radius-sm);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -475,7 +627,7 @@
     }
 
     .btn-icon:hover {
-      background: var(--bg-soft);
+      background: var(--bg-elevated);
       color: var(--text-main);
     }
 
@@ -486,21 +638,23 @@
     }
 
     .field-group label {
-      font-size: 0.875rem;
+      font-size: 12px;
       color: var(--text-subtle);
       font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
     }
 
     input[type="text"],
     textarea {
-      background: var(--bg-soft);
+      background: var(--bg-elevated);
       border: 1px solid var(--border);
-      border-radius: var(--radius);
+      border-radius: var(--radius-md);
       color: var(--text-main);
       padding: 10px 12px;
-      font-size: 0.875rem;
+      font-size: 13px;
       outline: none;
-      font-family: inherit;
+      font-family: 'Inter', sans-serif;
       transition: border-color var(--transition);
     }
 
@@ -516,14 +670,15 @@
     }
 
     select {
-      background: var(--bg-soft);
+      background: var(--bg-elevated);
       border: 1px solid var(--border);
-      border-radius: var(--radius);
+      border-radius: var(--radius-md);
       color: var(--text-main);
       padding: 8px 12px;
-      font-size: 0.875rem;
+      font-size: 13px;
       outline: none;
       cursor: pointer;
+      font-family: 'Inter', sans-serif;
     }
 
     select:focus {
@@ -540,8 +695,8 @@
       background: transparent;
       border: none;
       padding: 8px 16px;
-      border-radius: var(--radius);
-      font-size: 0.875rem;
+      border-radius: var(--radius-md);
+      font-size: 13px;
       color: var(--text-subtle);
       cursor: pointer;
       font-weight: 500;
@@ -549,13 +704,20 @@
     }
 
     .btn-text:hover {
-      background: var(--bg-soft);
+      background: var(--bg-elevated);
       color: var(--text-main);
     }
 
     .btn-delete {
       background: #dc2626;
       color: white;
+      padding: 8px 16px;
+      border-radius: var(--radius-md);
+      font-size: 13px;
+      border: none;
+      cursor: pointer;
+      font-weight: 500;
+      transition: all var(--transition);
     }
 
     .btn-delete:hover {
@@ -567,12 +729,21 @@
         padding: 12px;
       }
       
-      header {
+      .app-shell {
         padding: 16px;
       }
 
-      .controls {
+      header {
         padding: 12px;
+      }
+
+      .controls {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .time-inputs {
+        width: 100%;
       }
 
       .layout-main {
@@ -592,7 +763,6 @@
         <div class="logo-pill">T</div>
         <div class="title-block">
           <h1>Day Planner</h1>
-          <p>Plan your day hour by hour</p>
         </div>
       </div>
       <div class="current-time">
@@ -602,11 +772,19 @@
     </header>
 
     <div class="controls">
-      <label for="start-time">Start:</label>
-      <input type="time" id="start-time" value="06:00" />
-      
-      <label for="end-time">End:</label>
-      <input type="time" id="end-time" value="23:00" />
+      <div class="time-inputs">
+        <label for="start-time">Start</label>
+        <div class="time-picker-wrapper">
+          <input type="text" id="start-time" class="time-picker-input" value="06:00" readonly />
+          <div class="time-picker-dropdown" id="start-time-dropdown"></div>
+        </div>
+        <span style="color: var(--text-subtle);">→</span>
+        <label for="end-time">End</label>
+        <div class="time-picker-wrapper">
+          <input type="text" id="end-time" class="time-picker-input" value="23:00" readonly />
+          <div class="time-picker-dropdown" id="end-time-dropdown"></div>
+        </div>
+      </div>
       
       <button id="generate-btn" class="btn btn-primary">Generate Schedule</button>
       <button id="reset-btn" class="btn btn-danger">Reset</button>
@@ -626,7 +804,7 @@
           <div class="tag-list" id="tag-list">
             <div class="tag-item" data-tag="">
               <div class="tag-color none"></div>
-              <span class="tag-name">No tag</span>
+              <span class="tag-name">None</span>
             </div>
             <div class="tag-item" data-tag="work">
               <div class="tag-color work"></div>
@@ -642,6 +820,17 @@
             </div>
           </div>
         </div>
+
+        <div class="panel">
+          <h3>Instructions</h3>
+          <p class="instructions">
+            • Click and drag to select multiple time slots<br>
+            • Click a tag to apply it to selected slots<br>
+            • Click a task block to edit details<br>
+            • Tasks can span multiple hours
+          </p>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -701,6 +890,104 @@
     const currentTimeEl = document.getElementById('current-time');
     const startTimeInput = document.getElementById('start-time');
     const endTimeInput = document.getElementById('end-time');
+
+    // Custom Time Picker
+    function initTimePicker(inputId, dropdownId) {
+      const input = document.getElementById(inputId);
+      const dropdown = document.getElementById(dropdownId);
+      let isOpen = false;
+
+      // Generate hours and minutes
+      const hours = Array.from({ length: 24 }, (_, i) => String(i).padStart(2, '0'));
+      const minutes = ['00', '15', '30', '45'];
+
+      // Build dropdown
+      const hourColumn = document.createElement('div');
+      hourColumn.className = 'time-picker-column';
+      const minuteColumn = document.createElement('div');
+      minuteColumn.className = 'time-picker-column';
+
+      hours.forEach(h => {
+        const opt = document.createElement('div');
+        opt.className = 'time-picker-option';
+        opt.textContent = h;
+        opt.dataset.value = h;
+        hourColumn.appendChild(opt);
+      });
+
+      minutes.forEach(m => {
+        const opt = document.createElement('div');
+        opt.className = 'time-picker-option';
+        opt.textContent = m;
+        opt.dataset.value = m;
+        minuteColumn.appendChild(opt);
+      });
+
+      dropdown.appendChild(hourColumn);
+      dropdown.appendChild(minuteColumn);
+
+      // Update selection highlights
+      function updateSelection() {
+        const [h, m] = input.value.split(':');
+        hourColumn.querySelectorAll('.time-picker-option').forEach(opt => {
+          opt.classList.toggle('selected', opt.dataset.value === h);
+        });
+        minuteColumn.querySelectorAll('.time-picker-option').forEach(opt => {
+          opt.classList.toggle('selected', opt.dataset.value === m);
+        });
+      }
+
+      // Open dropdown
+      input.addEventListener('click', (e) => {
+        e.stopPropagation();
+        document.querySelectorAll('.time-picker-dropdown.active').forEach(d => {
+          if (d !== dropdown) d.classList.remove('active');
+        });
+        dropdown.classList.add('active');
+        isOpen = true;
+        updateSelection();
+        // Scroll selected into view
+        const selectedHour = hourColumn.querySelector('.selected');
+        const selectedMinute = minuteColumn.querySelector('.selected');
+        if (selectedHour) selectedHour.scrollIntoView({ block: 'center' });
+        if (selectedMinute) selectedMinute.scrollIntoView({ block: 'center' });
+      });
+
+      // Select hour
+      hourColumn.addEventListener('click', (e) => {
+        if (e.target.classList.contains('time-picker-option')) {
+          const [_, m] = input.value.split(':');
+          input.value = `${e.target.dataset.value}:${m}`;
+          updateSelection();
+        }
+      });
+
+      // Select minute
+      minuteColumn.addEventListener('click', (e) => {
+        if (e.target.classList.contains('time-picker-option')) {
+          const [h, _] = input.value.split(':');
+          input.value = `${h}:${e.target.dataset.value}`;
+          updateSelection();
+          // Close dropdown after selecting minute
+          setTimeout(() => {
+            dropdown.classList.remove('active');
+            isOpen = false;
+          }, 100);
+        }
+      });
+
+      // Close on outside click
+      document.addEventListener('click', (e) => {
+        if (isOpen && !dropdown.contains(e.target) && e.target !== input) {
+          dropdown.classList.remove('active');
+          isOpen = false;
+        }
+      });
+    }
+
+    // Initialize time pickers
+    initTimePicker('start-time', 'start-time-dropdown');
+    initTimePicker('end-time', 'end-time-dropdown');
     const generateBtn = document.getElementById('generate-btn');
     const timeLabelsEl = document.getElementById('time-labels');
     const tasksColumnEl = document.getElementById('tasks-column');
@@ -797,7 +1084,6 @@
         row.className = 'hour-row';
         row.dataset.hour = hour;
         
-        // Mouse events for drag selection
         // Events are now global
         
         tasksColumnEl.appendChild(row);
@@ -859,7 +1145,7 @@
       document.querySelectorAll('.hour-row').forEach(row => {
         const hour = parseInt(row.dataset.hour);
         if (selectedHours.has(hour)) {
-          row.style.background = 'rgba(35, 131, 226, 0.1)';
+          row.style.background = 'rgba(59, 130, 246, 0.1)';
         } else {
           row.style.background = '';
         }
