@@ -55,6 +55,35 @@
       cursor: crosshair;
     }
     
+    /* Custom Scrollbar */
+    * {
+      scrollbar-width: thin;
+      scrollbar-color: rgba(255, 255, 255, 0.15) transparent;
+    }
+    
+    *::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    
+    *::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    
+    *::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.15);
+      border-radius: 4px;
+      transition: background 140ms ease;
+    }
+    
+    *::-webkit-scrollbar-thumb:hover {
+      background: rgba(255, 255, 255, 0.25);
+    }
+    
+    *::-webkit-scrollbar-thumb:active {
+      background: rgba(255, 255, 255, 0.30);
+    }
+    
     input, textarea {
       user-select: text;
       cursor: text;
@@ -106,6 +135,45 @@
       font-weight: 600;
       color: var(--text-main);
       letter-spacing: -0.03em;
+      line-height: 1;
+      margin-bottom: 4px;
+    }
+    
+    .current-date {
+      font-size: 11px;
+      color: rgba(161, 161, 161, 0.6);
+      font-weight: 500;
+      letter-spacing: 0.02em;
+    }
+    
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    
+    .btn-icon-text {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 10px;
+      font-size: 12px;
+      color: var(--text-main);
+      cursor: pointer;
+      transition: all 140ms cubic-bezier(0.4, 0, 0.2, 1);
+      font-weight: 500;
+    }
+    
+    .btn-icon-text:hover {
+      background: rgba(255, 255, 255, 0.06);
+      border-color: rgba(255, 255, 255, 0.12);
+    }
+    
+    .btn-icon-text svg {
+      opacity: 0.7;
     }
 
     .current-time {
@@ -320,9 +388,10 @@
       font-variant-numeric: tabular-nums;
       border-radius: var(--radius-md);
       transition: all 140ms cubic-bezier(0.4, 0, 0.2, 1);
-      cursor: pointer;
+      cursor: text;
       min-width: 70px;
       text-align: center;
+      user-select: text;
     }
 
     .time-picker-input:hover {
@@ -511,7 +580,7 @@
 
     .timeline-wrapper:empty::after,
     .timeline-wrapper.empty::after {
-      content: 'Drag to create a task';
+      content: 'Drag on the timeline to create a task. Click a task to edit.';
       position: absolute;
       top: 50%;
       left: 50%;
@@ -520,6 +589,8 @@
       opacity: 0.3;
       font-size: 14px;
       pointer-events: none;
+      text-align: center;
+      max-width: 300px;
     }
 
     /* Time Labels Column */
@@ -582,7 +653,7 @@
       position: absolute;
       left: 0;
       right: 0;
-      border-top: 1px solid rgba(255, 255, 255, 0.10);
+      border-top: 1px solid rgba(255, 255, 255, 0.15);
       pointer-events: none;
     }
     
@@ -590,80 +661,198 @@
       position: absolute;
       left: 0;
       right: 0;
-      border-top: 1px solid rgba(255, 255, 255, 0.04);
+      border-top: 1px solid rgba(255, 255, 255, 0.03);
+      pointer-events: none;
+    }
+    
+    /* 2-hour background bands - very subtle */
+    .hour-band {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 120px;
+      background: rgba(255, 255, 255, 0.008);
+      pointer-events: none;
+    }
+    
+    /* Current hour glow band - very subtle */
+    .current-hour-band {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 60px;
+      background: linear-gradient(180deg, 
+        transparent,
+        rgba(59, 130, 246, 0.03),
+        transparent
+      );
+      pointer-events: none;
+      z-index: 0;
+      filter: blur(12px);
+    }
+    
+    /* Current time indicator - no glow */
+    .current-time-line {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: #ef4444;
+      pointer-events: none;
+      z-index: 10;
+    }
+    
+    .current-time-line::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #ef4444;
+    }
+    
+    .current-time-label {
+      position: absolute;
+      right: 8px;
+      top: -10px;
+      background: #ef4444;
+      color: white;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 10px;
+      font-weight: 600;
+      font-family: 'Inter', monospace;
+      font-variant-numeric: tabular-nums;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
       pointer-events: none;
     }
     
 
-    /* Selection Box */
+    /* Selection Box - neutral grayscale */
     .selection-box {
       position: fixed;
-      border: 2px solid var(--accent);
-      background: rgba(59, 130, 246, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      background: rgba(255, 255, 255, 0.02);
       pointer-events: none;
       z-index: 1000;
     }
 
-    /* Task Block */
+    /* Task Block - Neutral base for all tasks */
     .task-block {
       position: absolute;
       left: 0;
       right: 0;
-      background: #1f1f1f;
-      border: 1px solid rgba(255, 255, 255, 0.10);
+      background: #1a1a1a;
+      border: 1px solid rgba(255, 255, 255, 0.08);
       border-radius: 10px;
-      padding: 7px 12px 7px 12px;
-      cursor: pointer;
+      padding: 9px 12px 9px 12px;
+      cursor: move;
       transition: all 140ms cubic-bezier(0.4, 0, 0.2, 1);
       display: flex;
       flex-direction: column;
       gap: 4px;
       z-index: 1;
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
-      overflow: hidden;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+      overflow: visible;
       min-height: 70px;
+    }
+    
+    .task-block.dragging {
+      z-index: 999999 !important;
+      box-shadow: 0 16px 48px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.05);
+      transform: scale(1.02);
+      filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.3));
+      transition: none;
+    }
+    
+    .task-block.settling {
+      transition: transform 140ms cubic-bezier(0.2, 0.8, 0.2, 1),
+                  left 140ms cubic-bezier(0.2, 0.8, 0.2, 1),
+                  right 140ms cubic-bezier(0.2, 0.8, 0.2, 1),
+                  top 140ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+    
+    .drag-ghost {
+      position: absolute;
+      left: 0;
+      right: 0;
+      border: 1px dashed rgba(255, 255, 255, .25);
+      border-left: 3px solid rgba(255, 255, 255, .35);
+      border-radius: 12px;
+      background: rgba(255, 255, 255, .04);
+      pointer-events: none;
+      box-shadow: 0 0 0 1px rgba(0, 0, 0, .35) inset;
+    }
+    
+    /* Hide current time indicators during drag */
+    .drag-active .current-hour-band,
+    .drag-active .current-time-line {
+      opacity: 0 !important;
+    }
+    
+    .resize-handle {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 14px;
+      cursor: ns-resize;
+      z-index: 10;
+    }
+    
+    .resize-handle.top {
+      top: -6px;
+    }
+    
+    .resize-handle.bottom {
+      bottom: -6px;
+    }
+    
+    .resize-handle:hover {
+      background: rgba(255, 255, 255, 0.03);
     }
 
     .task-block:hover {
-      border-color: var(--accent);
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
-      transform: translateY(-2px);
+      border-color: rgba(255, 255, 255, 0.12);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+      transform: translateY(-1px);
       z-index: 2;
     }
 
     .task-block.selected {
-      background: #1f1f1f;
-      border-color: var(--accent);
-      box-shadow:
-        0 0 0 1px var(--accent),
-        0 8px 22px rgba(0, 0, 0, 0.55);
+      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.5);
+    }
+    
+    .task-block[data-primary-tag="work"].selected {
+      box-shadow: 0 6px 24px rgba(59, 130, 246, 0.4), 0 2px 12px rgba(59, 130, 246, 0.3);
+    }
+    
+    .task-block[data-primary-tag="rest"].selected {
+      box-shadow: 0 6px 24px rgba(239, 68, 68, 0.4), 0 2px 12px rgba(239, 68, 68, 0.3);
+    }
+    
+    .task-block[data-primary-tag="food"].selected {
+      box-shadow: 0 6px 24px rgba(34, 197, 94, 0.4), 0 2px 12px rgba(34, 197, 94, 0.3);
     }
 
     .task-block[data-primary-tag="work"] {
       border-left: 2px solid var(--tag-work);
       padding-left: 13px;
-    }
-
-    .task-block[data-primary-tag="work"].selected {
-      box-shadow: 0 0 0 1px var(--accent);
+      background: rgba(59, 130, 246, 0.08);
     }
 
     .task-block[data-primary-tag="rest"] {
       border-left: 2px solid var(--tag-rest);
       padding-left: 13px;
-    }
-
-    .task-block[data-primary-tag="rest"].selected {
-      box-shadow: 0 0 0 1px var(--accent);
+      background: rgba(239, 68, 68, 0.08);
     }
 
     .task-block[data-primary-tag="food"] {
       border-left: 2px solid var(--tag-food);
       padding-left: 13px;
-    }
-
-    .task-block[data-primary-tag="food"].selected {
-      box-shadow: 0 0 0 1px var(--accent);
+      background: rgba(34, 197, 94, 0.08);
     }
 
     .task-title {
@@ -671,13 +860,36 @@
       font-weight: 600;
       color: #f0f0f0;
       letter-spacing: -0.01em;
+      line-height: 1.4;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    
+    .task-title span {
       overflow: hidden;
       text-overflow: ellipsis;
-      display: -webkit-box;
-      -webkit-line-clamp: 1;
-      -webkit-box-orient: vertical;
-      line-height: 1.4;
-      max-height: 1.4em;
+      white-space: nowrap;
+    }
+    
+    .task-tag-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      opacity: 0.6;
+    }
+    
+    .task-tag-dot.work {
+      background: var(--tag-work);
+    }
+    
+    .task-tag-dot.rest {
+      background: var(--tag-rest);
+    }
+    
+    .task-tag-dot.food {
+      background: var(--tag-food);
     }
 
     .task-notes {
@@ -690,15 +902,21 @@
       -webkit-line-clamp: 2;
       -webkit-box-orient: vertical;
     }
+    
+    .task-block.tall .task-notes {
+      -webkit-line-clamp: 3;
+    }
 
     .task-time {
-      font-size: 10px;
+      font-size: 12px;
       color: #8a8a8a;
       font-family: 'Inter', monospace;
       margin-top: auto;
       font-variant-numeric: tabular-nums;
       opacity: 1;
+      padding-top: 4px;
       padding-bottom: 1px;
+      border-top: 1px solid rgba(255, 255, 255, 0.04);
     }
 
     /* Sidebar */
@@ -709,21 +927,33 @@
     }
 
     .panel {
-      background: var(--card);
-      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(17, 17, 17, 0.6);
+      border: 1px solid rgba(255, 255, 255, 0.04);
       border-radius: 10px;
       padding: 16px;
       box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
     }
 
     .panel h3 {
-      font-size: 11px;
+      font-size: 10px;
       font-weight: 600;
       margin-bottom: 12px;
       color: var(--text-main);
       text-transform: uppercase;
       letter-spacing: 0.05em;
-      opacity: 0.9;
+      opacity: 0.7;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    
+    .panel h3::before {
+      content: '';
+      width: 3px;
+      height: 3px;
+      border-radius: 50%;
+      background: var(--accent);
+      opacity: 0.5;
     }
 
     .tag-list {
@@ -740,8 +970,8 @@
       border-radius: 999px;
       cursor: pointer;
       transition: all 140ms cubic-bezier(0.4, 0, 0.2, 1);
-      border: 1px solid rgba(255, 255, 255, 0.05);
-      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid rgba(255, 255, 255, 0.04);
+      background: rgba(255, 255, 255, 0.015);
       font-size: 12px;
     }
 
@@ -752,9 +982,38 @@
     }
 
     .tag-item.active {
-      background: rgba(59, 130, 246, 0.10);
-      border-color: rgba(59, 130, 246, 0.45);
-      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.10);
+      background: rgba(255, 255, 255, 0.06);
+      border-color: rgba(255, 255, 255, 0.15);
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.1);
+    }
+    
+    /* Filter Chip - neutral */
+    .filter-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 999px;
+      font-size: 11px;
+      color: var(--text-main);
+      margin-bottom: 12px;
+    }
+    
+    .filter-chip button {
+      background: none;
+      border: none;
+      color: var(--text-main);
+      cursor: pointer;
+      padding: 0;
+      font-size: 14px;
+      opacity: 0.7;
+      transition: opacity 140ms;
+    }
+    
+    .filter-chip button:hover {
+      opacity: 1;
     }
 
     .tag-color {
@@ -971,6 +1230,110 @@
     .btn-delete:hover {
       background: #b91c1c;
     }
+    
+    /* Calendar Modal */
+    .calendar-container {
+      width: 100%;
+      max-width: 400px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0.02)), var(--card);
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+      padding: 24px;
+    }
+    
+    .calendar-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+    
+    .calendar-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+    
+    .calendar-weekdays {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+      margin-bottom: 8px;
+    }
+    
+    .calendar-weekdays > div {
+      text-align: center;
+      font-size: 10px;
+      color: rgba(161, 161, 161, 0.5);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 8px 0;
+    }
+    
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+      margin-bottom: 20px;
+    }
+    
+    .calendar-day {
+      position: relative;
+      aspect-ratio: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 8px;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 140ms cubic-bezier(0.4, 0, 0.2, 1);
+      border: 1px solid transparent;
+      background: rgba(255, 255, 255, 0.02);
+    }
+    
+    .calendar-day:hover {
+      background: rgba(255, 255, 255, 0.06);
+      border-color: rgba(255, 255, 255, 0.1);
+    }
+    
+    .calendar-day.other-month {
+      color: rgba(161, 161, 161, 0.3);
+      cursor: default;
+    }
+    
+    .calendar-day.other-month:hover {
+      background: rgba(255, 255, 255, 0.02);
+      border-color: transparent;
+    }
+    
+    .calendar-day.today {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    
+    .calendar-day.selected {
+      background: var(--accent);
+      color: white;
+      font-weight: 600;
+    }
+    
+    .calendar-day.has-tasks::after {
+      content: '';
+      position: absolute;
+      bottom: 4px;
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+    
+    .calendar-footer {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
 
     @media (max-width: 768px) {
       body {
@@ -1011,30 +1374,27 @@
         <div class="logo-pill">T</div>
         <div class="title-block">
           <h1>Day Planner</h1>
+          <div id="current-date-display" class="current-date">--</div>
         </div>
       </div>
-      <div class="current-time">
-        <span class="current-time-label">Now</span>
-        <span id="current-time" class="current-time-value">--:--</span>
+      <div class="header-actions">
+        <button id="calendar-btn" class="btn-icon-text">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+            <line x1="16" y1="2" x2="16" y2="6"></line>
+            <line x1="8" y1="2" x2="8" y2="6"></line>
+            <line x1="3" y1="10" x2="21" y2="10"></line>
+          </svg>
+          <span>Calendar</span>
+        </button>
+        <div class="current-time">
+          <span class="current-time-label">Now</span>
+          <span id="current-time" class="current-time-value">--:--</span>
+        </div>
       </div>
     </header>
 
     <div class="controls">
-      <!-- Time Range Zone -->
-      <div class="control-group time-inputs">
-        <label for="start-time">Start</label>
-        <div class="time-picker-wrapper">
-          <input type="text" id="start-time" class="time-picker-input" value="06:00" readonly />
-          <div class="time-picker-dropdown" id="start-time-dropdown"></div>
-        </div>
-        <span style="color: var(--text-subtle); opacity: 0.5;">→</span>
-        <label for="end-time">End</label>
-        <div class="time-picker-wrapper">
-          <input type="text" id="end-time" class="time-picker-input" value="23:00" readonly />
-          <div class="time-picker-dropdown" id="end-time-dropdown"></div>
-        </div>
-      </div>
-      
       <!-- Alerts Zone -->
       <div class="control-group alerts-group">
         <div class="audio-upload">
@@ -1055,7 +1415,6 @@
       
       <!-- Actions Zone -->
       <div class="control-group actions-group">
-        <button id="generate-btn" class="btn btn-secondary">Generate Schedule</button>
         <button id="new-task-btn" class="btn btn-primary">+ New Task</button>
         <button id="reset-btn" class="btn btn-ghost">Reset</button>
       </div>
@@ -1063,6 +1422,7 @@
 
     <div class="layout-main">
       <div class="timeline-container">
+        <div id="filter-container"></div>
         <div class="timeline-wrapper">
           <div class="time-labels" id="time-labels"></div>
           <div class="tasks-column" id="tasks-column"></div>
@@ -1071,7 +1431,7 @@
 
       <div class="sidebar">
         <div class="panel">
-          <h3>Tags</h3>
+          <h3>Today's Tasks <span id="task-count" style="opacity: 0.5; font-weight: 400;"></span></h3>
           <div class="tag-list" id="tag-list">
             <div class="tag-item" data-tag="">
               <div class="tag-color none"></div>
@@ -1089,6 +1449,15 @@
               <div class="tag-color food"></div>
               <span class="tag-name">Food</span>
             </div>
+          </div>
+        </div>
+        
+        <div class="panel">
+          <h3>Data</h3>
+          <div style="display: flex; flex-direction: column; gap: 8px;">
+            <button id="export-btn" class="btn btn-secondary" style="width: 100%;">Export JSON</button>
+            <button id="import-btn" class="btn btn-secondary" style="width: 100%;">Import JSON</button>
+            <input type="file" id="import-file" accept=".json" style="display: none;" />
           </div>
         </div>
     </div>
@@ -1155,10 +1524,31 @@
       </div>
     </div>
   </div>
+  
+  <!-- Calendar Modal -->
+  <div id="calendar-modal" class="modal-backdrop">
+    <div class="calendar-container">
+      <div class="calendar-header">
+        <button id="cal-prev-month" class="btn-icon">&larr;</button>
+        <div class="calendar-title" id="cal-month-year">Month Year</div>
+        <button id="cal-next-month" class="btn-icon">&rarr;</button>
+      </div>
+      <div class="calendar-weekdays">
+        <div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div>
+      </div>
+      <div class="calendar-grid" id="calendar-grid"></div>
+      <div class="calendar-footer">
+        <button id="cal-today" class="btn btn-secondary">Today</button>
+        <button id="cal-close" class="btn btn-ghost">Close</button>
+      </div>
+    </div>
+  </div>
 
   <script>
     // Global state
-    let tasks = [];
+    let currentDate = new Date(); // Current viewing date
+    let allTasks = {}; // Object with date keys (YYYY-MM-DD) mapping to task arrays
+    let tasks = []; // Tasks for currently selected date
     let selectedTasks = new Set(); // For box selection
     let editingTaskIds = []; // Can edit multiple tasks at once
     let isBoxSelecting = false;
@@ -1168,6 +1558,44 @@
     let notificationAudio = null;
     let lastNotifiedTask = null;
     let lastCheckMins = -1; // Track last checked minute to catch all tasks
+    let showingCalendar = false; // Calendar view toggle
+    let activeFilterTag = null; // Tag filter
+    
+    // Gesture state with pointer capture
+    let gestureMode = 'none'; // none | maybeDrag | dragging | resizing
+    let activePointerId = null;
+    let suppressClickUntil = 0;
+    
+    const DRAG_THRESHOLD = 6;
+    const RESIZE_THRESHOLD = 2;
+    
+    function suppressClick(ms = 250) {
+      suppressClickUntil = Date.now() + ms;
+    }
+    
+    // Drag state
+    let isDraggingTask = false;
+    let draggingTaskId = null;
+    let dragStartY = 0;
+    let dragStartX = 0;
+    let dragStartMins = 0;
+    let dragDuration = 0;
+    let dragLastMouseX = 0;
+    let dragLastMouseY = 0;
+    let dragRotation = 0;
+    let dragStartTime = 0;
+    let dragGrabOffsetX = 0;
+    let dragGrabOffsetY = 0;
+    let dragColumnRect = null;
+    let ySnapState = { snapped: false, value: 0 };
+    
+    // Resize state
+    let isResizingTask = false;
+    let resizingTaskId = null;
+    let resizeHandleType = null; // 'top' or 'bottom'
+    let resizeStartY = 0;
+    let resizeOriginalStart = 0;
+    let resizeOriginalEnd = 0;
     
     // Tag hierarchy (work highest priority, food lowest)
     const TAG_PRIORITY = { work: 3, rest: 2, food: 1 };
@@ -1246,6 +1674,29 @@
     const endTimeInput = document.getElementById('end-time');
     const notificationAudioInput = document.getElementById('notification-audio');
     const audioStatus = document.getElementById('audio-status');
+    
+    // Date utility functions
+    function formatDateKey(date) {
+      const year = date.getFullYear();
+      const month = String(date.getMonth() + 1).padStart(2, '0');
+      const day = String(date.getDate()).padStart(2, '0');
+      return `${year}-${month}-${day}`;
+    }
+    
+    function formatDateDisplay(date) {
+      const options = { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' };
+      return date.toLocaleDateString('en-US', options);
+    }
+    
+    function isToday(date) {
+      const today = new Date();
+      return formatDateKey(date) === formatDateKey(today);
+    }
+    
+    function isSameMonth(date1, date2) {
+      return date1.getFullYear() === date2.getFullYear() && 
+             date1.getMonth() === date2.getMonth();
+    }
 
     // Custom Time Picker
     function initTimePicker(inputId, dropdownId) {
@@ -1293,7 +1744,34 @@
         });
       }
 
-      // Open dropdown
+      // Allow manual text input
+      input.removeAttribute('readonly');
+      
+      // Validate and format on blur
+      input.addEventListener('blur', (e) => {
+        const val = input.value.trim();
+        const timeMatch = val.match(/^(\d{1,2}):?(\d{0,2})$/);
+        
+        if (timeMatch) {
+          let hours = parseInt(timeMatch[1]);
+          let minutes = timeMatch[2] ? parseInt(timeMatch[2]) : 0;
+          
+          // Validate ranges
+          if (hours >= 0 && hours <= 23 && minutes >= 0 && minutes <= 59) {
+            input.value = `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}`;
+            updateModalTimeDisplay();
+            return;
+          }
+        }
+        
+        // Invalid input - revert to previous valid value or default
+        if (!input.value.match(/^\d{2}:\d{2}$/)) {
+          input.value = '00:00';
+        }
+        updateModalTimeDisplay();
+      });
+      
+      // Open dropdown on click
       input.addEventListener('click', (e) => {
         e.stopPropagation();
         document.querySelectorAll('.time-picker-dropdown.active').forEach(d => {
@@ -1342,12 +1820,9 @@
     }
 
     // Initialize time pickers
-    initTimePicker('start-time', 'start-time-dropdown');
-    initTimePicker('end-time', 'end-time-dropdown');
     initTimePicker('task-start-time', 'task-start-time-dropdown');
     initTimePicker('task-end-time', 'task-end-time-dropdown');
     
-    const generateBtn = document.getElementById('generate-btn');
     const timeLabelsEl = document.getElementById('time-labels');
     const tasksColumnEl = document.getElementById('tasks-column');
     const tagListEl = document.getElementById('tag-list');
@@ -1364,6 +1839,38 @@
     const modalTimeRange = document.getElementById('modal-time-range');
     const resetBtn = document.getElementById('reset-btn');
     const newTaskBtn = document.getElementById('new-task-btn');
+    
+    // Update modal time display with duration
+    function updateModalTimeDisplay() {
+      const startMins = timeToMinutes(taskStartTimeInput.value);
+      const endMins = timeToMinutes(taskEndTimeInput.value);
+      const durationMins = endMins - startMins;
+      
+      if (durationMins > 0) {
+        const hours = Math.floor(durationMins / 60);
+        const mins = durationMins % 60;
+        let durationText = 'Duration: ';
+        if (hours > 0) durationText += `${hours}h `;
+        if (mins > 0 || hours === 0) durationText += `${mins}m`;
+        modalTimeRange.textContent = durationText;
+      } else {
+        modalTimeRange.textContent = '';
+      }
+    }
+    
+    // Update duration when time changes
+    taskStartTimeInput.addEventListener('change', updateModalTimeDisplay);
+    taskEndTimeInput.addEventListener('change', updateModalTimeDisplay);
+    
+    // Also update after selection from dropdown
+    const startDropdown = document.getElementById('task-start-time-dropdown');
+    const endDropdown = document.getElementById('task-end-time-dropdown');
+    if (startDropdown) {
+      startDropdown.addEventListener('click', () => setTimeout(updateModalTimeDisplay, 50));
+    }
+    if (endDropdown) {
+      endDropdown.addEventListener('click', () => setTimeout(updateModalTimeDisplay, 50));
+    }
 
     // Tag selector logic
     let selectedModalTags = new Set();
@@ -1389,6 +1896,33 @@
       const now = new Date();
       currentTimeEl.textContent = formatTime(now);
       checkTaskNotifications(now);
+      updateCurrentTimeLine();
+      updateCurrentHourGlow();
+    }
+    
+    function updateCurrentTimeLine() {
+      if (isDraggingTask || isResizingTask) return; // Pause during drag/resize
+      if (!isToday(currentDate)) return; // Only show on today
+      
+      const now = new Date();
+      const currentMins = now.getHours() * 60 + now.getMinutes();
+      const track = document.querySelector('.timeline-track');
+      
+      if (!track) return;
+      
+      let timeLine = track.querySelector('.current-time-line');
+      if (!timeLine) {
+        timeLine = document.createElement('div');
+        timeLine.className = 'current-time-line';
+        const label = document.createElement('div');
+        label.className = 'current-time-label';
+        timeLine.appendChild(label);
+        track.appendChild(timeLine);
+      }
+      
+      timeLine.style.top = `${currentMins}px`;
+      const label = timeLine.querySelector('.current-time-label');
+      label.textContent = `Now ${formatTime(now)}`;
     }
 
     function checkTaskNotifications(now) {
@@ -1452,76 +1986,60 @@
 
     // LocalStorage functions
     function saveTasks() {
-      localStorage.setItem('dayPlannerTasks', JSON.stringify(tasks));
+      const dateKey = formatDateKey(currentDate);
+      allTasks[dateKey] = tasks;
+      localStorage.setItem('dayPlannerAllTasks', JSON.stringify(allTasks));
     }
 
     function loadTasks() {
-      const saved = localStorage.getItem('dayPlannerTasks');
+      const saved = localStorage.getItem('dayPlannerAllTasks');
       if (saved) {
-        tasks = JSON.parse(saved);
+        allTasks = JSON.parse(saved);
       }
-    }
-
-    function saveTimeSettings() {
-      localStorage.setItem('dayPlannerStartTime', startTimeInput.value);
-      localStorage.setItem('dayPlannerEndTime', endTimeInput.value);
-    }
-
-    function loadTimeSettings() {
-      const savedStart = localStorage.getItem('dayPlannerStartTime');
-      const savedEnd = localStorage.getItem('dayPlannerEndTime');
       
-      if (savedStart && savedEnd) {
-        startTimeInput.value = savedStart;
-        endTimeInput.value = savedEnd;
-      } else {
-        setDefaultTimes();
-      }
+      // Load tasks for current date
+      const dateKey = formatDateKey(currentDate);
+      tasks = allTasks[dateKey] || [];
     }
-
-    function setDefaultTimes() {
-      const now = new Date();
-      const currentHour = now.getHours();
-      const currentMinute = now.getMinutes();
+    
+    function switchToDate(date) {
+      // Save current tasks before switching
+      const oldDateKey = formatDateKey(currentDate);
+      allTasks[oldDateKey] = tasks;
+      localStorage.setItem('dayPlannerAllTasks', JSON.stringify(allTasks));
       
-      // Start time is current time
-      startTimeInput.value = `${currentHour.toString().padStart(2, '0')}:${currentMinute.toString().padStart(2, '0')}`;
+      // Switch to new date
+      currentDate = new Date(date);
+      const newDateKey = formatDateKey(currentDate);
+      tasks = allTasks[newDateKey] || [];
       
-      // End time is current time + 5 hours
-      const endTime = new Date(now.getTime() + 5 * 60 * 60 * 1000);
-      const endHour = endTime.getHours();
-      const endMinute = endTime.getMinutes();
-      endTimeInput.value = `${endHour.toString().padStart(2, '0')}:${endMinute.toString().padStart(2, '0')}`;
+      // Update UI
+      updateDateDisplay();
+      generateTimeline();
     }
 
     // Generate timeline
     function generateTimeline() {
-      const startMins = timeToMinutes(startTimeInput.value);
-      const endMins = timeToMinutes(endTimeInput.value);
+      // Always show full 24 hours (00:00 to 23:59)
+      const startMins = 0; // 00:00
+      const endMins = 1440; // 24:00 (next day)
       const totalMins = endMins - startMins;
       const totalHeight = totalMins; // 1px per minute
-
-      saveTimeSettings();
 
       timeLabelsEl.innerHTML = '';
       tasksColumnEl.innerHTML = '';
 
-      // Calculate label positions based on same origin as track (startMins)
-      const startHour = Math.floor(startMins / 60);
-      const endHour = Math.ceil(endMins / 60);
-      
-      // Generate labels at their exact minute positions relative to startMins
-      for (let hour = startHour; hour <= endHour; hour++) {
+      // Generate labels for all 24 hours
+      for (let hour = 0; hour <= 24; hour++) {
         const hourMins = hour * 60;
-        const position = hourMins - startMins; // Same origin as track
+        const position = hourMins - startMins;
         
-        // Only add label if it's within or at the boundaries
         if (position >= 0 && position <= totalMins) {
           const label = document.createElement('div');
           label.className = 'time-label';
           label.style.position = 'absolute';
           label.style.top = `${position}px`;
-          label.textContent = `${hour.toString().padStart(2, '0')}:00`;
+          label.textContent = `${(hour % 24).toString().padStart(2, '0')}:00`;
           timeLabelsEl.appendChild(label);
         }
       }
@@ -1531,8 +2049,16 @@
       track.className = 'timeline-track';
       track.style.height = `${totalHeight}px`;
       
+      // Add 2-hour background bands
+      for (let hour = 0; hour < 24; hour += 4) {
+        const band = document.createElement('div');
+        band.className = 'hour-band';
+        band.style.top = `${hour * 60}px`;
+        track.appendChild(band);
+      }
+      
       // Add hour markers and 30-minute sub-markers
-      for (let mins = Math.ceil(startMins / 30) * 30; mins <= endMins; mins += 30) {
+      for (let mins = 0; mins <= endMins; mins += 30) {
         const marker = document.createElement('div');
         const isHourMarker = mins % 60 === 0;
         marker.className = isHourMarker ? 'hour-marker' : 'sub-marker';
@@ -1543,6 +2069,42 @@
       
       tasksColumnEl.appendChild(track);
       renderTasks();
+      updateCurrentTimeLine();
+      updateCurrentHourGlow();
+      
+      // Scroll to current hour on load
+      scrollToCurrentTime();
+    }
+    
+    function updateCurrentHourGlow() {
+      if (isDraggingTask || isResizingTask) return; // Pause during drag/resize
+      if (!isToday(currentDate)) return; // Only show on today
+      
+      const now = new Date();
+      const currentHour = now.getHours();
+      const track = document.querySelector('.timeline-track');
+      
+      if (!track) return;
+      
+      let hourBand = track.querySelector('.current-hour-band');
+      if (!hourBand) {
+        hourBand = document.createElement('div');
+        hourBand.className = 'current-hour-band';
+        track.appendChild(hourBand);
+      }
+      
+      hourBand.style.top = `${currentHour * 60}px`;
+    }
+    
+    function scrollToCurrentTime() {
+      const now = new Date();
+      const currentMins = now.getHours() * 60 + now.getMinutes();
+      const container = document.querySelector('.timeline-container');
+      if (container) {
+        // Scroll so current time is visible in the viewport
+        // Position it roughly 1/3 from the top for better context
+        container.scrollTop = currentMins - 180; // 180 = ~3 hours before current time
+      }
     }
 
     // Task selection
@@ -1557,14 +2119,18 @@
 
     // Box selection handlers
     function handleMouseDown(e) {
+      // Prevent box selection while gesture is active
+      if (gestureMode !== 'none' || isDraggingTask || isResizingTask) return;
+      
       // Don't start box selection on interactive elements
       if (e.target.closest('.task-block')) return;
       if (e.target.closest('button, input, select, textarea, a, label')) return;
       if (e.target.closest('.modal-backdrop')) return;
       if (e.target.closest('.time-picker-dropdown')) return;
+      if (e.target.closest('.resize-handle')) return;
       
-      // Only allow box selection within timeline area
-      if (!e.target.closest('.timeline-track, .tasks-column')) return;
+      // Allow box selection within timeline area OR anywhere in app
+      if (!e.target.closest('.timeline-track, .tasks-column, .timeline-container, .app-shell, body')) return;
       
       boxStartX = e.clientX;
       boxStartY = e.clientY;
@@ -1594,6 +2160,26 @@
     }
 
 
+    // Ghost slot preview helpers
+    function ensureGhost() {
+      const track = document.querySelector('.timeline-track');
+      if (!track) return null;
+      
+      let g = track.querySelector('.drag-ghost');
+      if (!g) {
+        g = document.createElement('div');
+        g.className = 'drag-ghost';
+        track.appendChild(g);
+      }
+      return g;
+    }
+    
+    function clearGhost() {
+      const track = document.querySelector('.timeline-track');
+      const g = track?.querySelector('.drag-ghost');
+      if (g) g.remove();
+    }
+    
     // Helper: Convert HH:MM to minutes since midnight
     function timeToMinutes(timeStr) {
       const [h, m] = timeStr.split(':').map(Number);
@@ -1651,9 +2237,31 @@
       // Clear existing task blocks
       track.querySelectorAll('.task-block').forEach(el => el.remove());
 
-      const startMins = timeToMinutes(startTimeInput.value);
+      const startMins = 0; // Always start at 00:00
+      
+      // Update filter chip
+      const filterContainer = document.getElementById('filter-container');
+      if (activeFilterTag) {
+        filterContainer.innerHTML = `
+          <div class="filter-chip">
+            Filter: ${activeFilterTag.charAt(0).toUpperCase() + activeFilterTag.slice(1)}
+            <button onclick="clearTagFilter()">×</button>
+          </div>
+        `;
+      } else {
+        filterContainer.innerHTML = '';
+      }
+      
+      // Update task count
+      const filteredTasks = activeFilterTag 
+        ? tasks.filter(t => t.tags && t.tags.includes(activeFilterTag))
+        : tasks;
+      const taskCountEl = document.getElementById('task-count');
+      if (taskCountEl) {
+        taskCountEl.textContent = tasks.length > 0 ? `(${tasks.length})` : '';
+      }
 
-      tasks.forEach(task => {
+      filteredTasks.forEach(task => {
         const taskStartMins = timeToMinutes(task.startTime);
         const taskEndMins = timeToMinutes(task.endTime);
         const taskDurationMins = taskEndMins - taskStartMins;
@@ -1663,19 +2271,25 @@
 
         const primaryTag = getPrimaryTag(task.tags || []);
         const block = document.createElement('div');
-        block.className = `task-block`;
+        block.className = `task-block${height >= 120 ? ' tall' : ''}`;
         block.dataset.taskId = task.id;
         if (primaryTag) block.dataset.primaryTag = primaryTag;
         block.style.top = `${topPosition}px`;
         block.style.height = `${height}px`;
         
+        const tagDot = primaryTag ? `<span class="task-tag-dot ${primaryTag}"></span>` : '';
         block.innerHTML = `
-          <div class="task-title">${task.title}</div>
+          <div class="resize-handle top" data-task-id="${task.id}"></div>
+          <div class="task-title">${tagDot}<span>${task.title}</span></div>
           ${task.notes ? `<div class="task-notes">${task.notes}</div>` : ''}
           <div class="task-time">${task.startTime} - ${task.endTime}</div>
+          <div class="resize-handle bottom" data-task-id="${task.id}"></div>
         `;
 
         block.addEventListener('click', (e) => {
+          // Suppress clicks after drag/resize
+          if (Date.now() < suppressClickUntil) return;
+          
           // Check if shift key for multi-select
           if (e.shiftKey || e.ctrlKey) {
             e.stopPropagation();
@@ -1699,7 +2313,382 @@
         const isSelected = selectedTasks.has(block.dataset.taskId);
         block.classList.toggle('selected', isSelected);
       });
+      
+      // Setup drag/resize handlers for task blocks
+      setupTaskDragResize();
     }
+    
+    // Tag filtering functions
+    function setTagFilter(tag) {
+      if (activeFilterTag === tag) {
+        activeFilterTag = null;
+      } else {
+        activeFilterTag = tag;
+      }
+      renderTasks();
+      updateTagFilterUI();
+    }
+    
+    function clearTagFilter() {
+      activeFilterTag = null;
+      renderTasks();
+      updateTagFilterUI();
+    }
+    
+    function updateTagFilterUI() {
+      document.querySelectorAll('.tag-item').forEach(item => {
+        const tag = item.dataset.tag;
+        if (tag === activeFilterTag) {
+          item.classList.add('active');
+        } else {
+          item.classList.remove('active');
+        }
+      });
+    }
+    
+    // Setup tag filter clicks
+    document.getElementById('tag-list').addEventListener('click', (e) => {
+      const tagItem = e.target.closest('.tag-item');
+      if (tagItem) {
+        const tag = tagItem.dataset.tag;
+        if (tag) setTagFilter(tag);
+      }
+    });
+    
+    // Setup task drag/resize handlers with pointer events
+    function setupTaskDragResize() {
+      document.querySelectorAll('.task-block').forEach(taskBlock => {
+        taskBlock.addEventListener('pointerdown', (e) => {
+          if (e.button !== 0) return; // Left button only
+          const handle = e.target.closest('.resize-handle');
+          activePointerId = e.pointerId;
+          
+          if (handle) {
+            // Lock to resize mode immediately
+            e.preventDefault();
+            e.stopPropagation();
+            gestureMode = 'resizing';
+            taskBlock.setPointerCapture(e.pointerId);
+            
+            const taskId = handle.dataset.taskId;
+            const task = tasks.find(t => t.id === taskId);
+            if (!task) return;
+            
+            isResizingTask = true;
+            resizingTaskId = taskId;
+            resizeHandleType = handle.classList.contains('top') ? 'top' : 'bottom';
+            resizeStartY = e.clientY;
+            resizeOriginalStart = timeToMinutes(task.startTime);
+            resizeOriginalEnd = timeToMinutes(task.endTime);
+            
+            taskBlock.classList.add('dragging');
+            document.body.style.cursor = 'ns-resize';
+            document.body.classList.add('drag-active'); // Hide time indicators
+            suppressClick();
+            return;
+          }
+          
+          // Maybe drag (wait for threshold)
+          if (e.target.tagName === 'INPUT' || e.target.tagName === 'BUTTON') return;
+          if (e.shiftKey || e.ctrlKey) return;
+          
+          const taskId = taskBlock.dataset.taskId;
+          const task = tasks.find(t => t.id === taskId);
+          if (!task) return;
+          
+          gestureMode = 'maybeDrag';
+          taskBlock.setPointerCapture(e.pointerId);
+          
+          dragStartY = e.clientY;
+          dragStartX = e.clientX;
+          dragLastMouseX = e.clientX;
+          dragLastMouseY = e.clientY;
+          draggingTaskId = taskId;
+          dragStartMins = timeToMinutes(task.startTime);
+          dragDuration = timeToMinutes(task.endTime) - dragStartMins;
+          dragRotation = 0;
+          dragStartTime = Date.now();
+          
+          // Capture grab offsets
+          const rect = taskBlock.getBoundingClientRect();
+          dragGrabOffsetX = e.clientX - rect.left;
+          dragGrabOffsetY = e.clientY - rect.top;
+          
+          dragColumnRect = document.querySelector('.tasks-column')?.getBoundingClientRect() || null;
+        });
+      });
+    }
+    
+    // Global pointer move handler with gesture state machine
+    document.addEventListener('pointermove', (e) => {
+      if (e.pointerId !== activePointerId) return;
+      
+      // Handle maybeDrag threshold check
+      if (gestureMode === 'maybeDrag') {
+        const dx = Math.abs(e.clientX - dragStartX);
+        const dy = Math.abs(e.clientY - dragStartY);
+        
+        if (dx + dy >= DRAG_THRESHOLD) {
+          gestureMode = 'dragging';
+          isDraggingTask = true;
+          
+          // Reset snap state on drag start
+          ySnapState.snapped = false;
+          ySnapState.value = 0;
+          
+          const taskBlock = document.querySelector(`.task-block[data-task-id="${draggingTaskId}"]`);
+          if (taskBlock) {
+            taskBlock.classList.add('dragging');
+            taskBlock.style.zIndex = '999999';
+          }
+          document.body.style.cursor = 'move';
+          document.body.classList.add('drag-active'); // Hide time indicators
+          suppressClick();
+        } else {
+          return; // Still below threshold
+        }
+      }
+      
+      if (gestureMode === 'resizing') {
+        e.preventDefault();
+        const deltaY = e.clientY - resizeStartY;
+        const deltaMins = Math.round(deltaY);
+        
+        const task = tasks.find(t => t.id === resizingTaskId);
+        if (!task) return;
+        
+        let newStart = resizeOriginalStart;
+        let newEnd = resizeOriginalEnd;
+        
+        const STEP = 5;
+        const SNAP_WIN = 1; // Only snap if within 1 minute
+        
+        if (resizeHandleType === 'top') {
+          newStart = resizeOriginalStart + deltaMins;
+          // Gentle snap window
+          const nearest = Math.round(newStart / STEP) * STEP;
+          if (Math.abs(newStart - nearest) <= SNAP_WIN) newStart = nearest;
+          if (newEnd - newStart < 10) newStart = newEnd - 10;
+          if (newStart < 0) newStart = 0;
+        } else {
+          newEnd = resizeOriginalEnd + deltaMins;
+          // Gentle snap window
+          const nearest = Math.round(newEnd / STEP) * STEP;
+          if (Math.abs(newEnd - nearest) <= SNAP_WIN) newEnd = nearest;
+          if (newEnd - newStart < 10) newEnd = newStart + 10;
+          if (newEnd > 1440) newEnd = 1440;
+        }
+        
+        task.startTime = minutesToTime(newStart);
+        task.endTime = minutesToTime(newEnd);
+        renderTasks();
+        return;
+      }
+      
+      if (gestureMode === 'dragging') {
+        e.preventDefault();
+        
+        // Find the dragging task element
+        const draggingEl = document.querySelector(`.task-block[data-task-id="${draggingTaskId}"]`);
+        if (!draggingEl) return;
+        
+        const deltaY = e.clientY - dragStartY;
+        
+        // Calculate rotation based on horizontal mouse velocity (removed X axis lock and damping)
+        const mouseVelocityX = e.clientX - dragLastMouseX;
+        const mouseVelocityY = e.clientY - dragLastMouseY;
+        const totalVelocity = Math.sqrt(mouseVelocityX * mouseVelocityX + mouseVelocityY * mouseVelocityY);
+        
+        const velocityFactor = Math.min(totalVelocity / 20, 1);
+        const targetRotation = mouseVelocityX * velocityFactor * 0.3;
+        
+        dragRotation = dragRotation * 0.8 + targetRotation * 0.2;
+        dragRotation = Math.max(-4, Math.min(4, dragRotation));
+        
+        dragLastMouseX = e.clientX;
+        dragLastMouseY = e.clientY;
+        
+        // Get the timeline container's position for reference
+        const tasksColumn = document.querySelector('.tasks-column');
+        
+        if (!draggingEl.__dragData) {
+          // Store original positioning data on first drag move
+          const rect = draggingEl.getBoundingClientRect();
+          const columnRect = tasksColumn.getBoundingClientRect();
+          
+          draggingEl.__dragData = {
+            originalPosition: draggingEl.style.position,
+            originalLeft: draggingEl.style.left,
+            originalRight: draggingEl.style.right,
+            originalTop: draggingEl.style.top,
+            originalWidth: draggingEl.offsetWidth,
+            startPageY: rect.top,
+            columnLeft: columnRect.left,
+            columnWidth: columnRect.width
+          };
+          
+          // Switch to fixed positioning for free movement
+          draggingEl.style.position = 'fixed';
+          draggingEl.style.right = 'auto';
+          draggingEl.style.width = `${draggingEl.__dragData.originalWidth}px`;
+          draggingEl.style.top = `${rect.top}px`;
+          
+          // Start from its real screen position
+          draggingEl.style.left = `${rect.left}px`;
+        }
+        
+        // Stronger snap with hysteresis
+        const STEP_Y = 5;
+        const ENTER = 2.0;  // minutes to snap in
+        const EXIT  = 3.0;  // minutes to snap out
+        const PULL  = 0.55; // 0 to 1, higher = more magnet
+        
+        let rawY = dragStartMins + Math.round(deltaY);
+        
+        // clamp raw first
+        rawY = Math.max(0, Math.min(1440 - dragDuration, rawY));
+        
+const nearest = Math.round(rawY / STEP_Y) * STEP_Y;
+        let yFinal = rawY;
+        
+        // Hysteresis: check if we should release from current snap
+        if (ySnapState.snapped) {
+          const distFromSnappedValue = Math.abs(rawY - ySnapState.value);
+          
+          // Release when you drag far enough away from the snapped slot
+          if (distFromSnappedValue > EXIT) {
+            ySnapState.snapped = false;
+          } else {
+            yFinal = ySnapState.value;
+          }
+        }
+        
+        // Only if not snapped, decide whether to snap into a new slot
+        if (!ySnapState.snapped) {
+          const distToNearest = Math.abs(rawY - nearest);
+          
+          if (distToNearest <= ENTER) {
+            ySnapState.snapped = true;
+            ySnapState.value = nearest;
+            yFinal = nearest;
+          } else {
+            // Optional magnet pull
+            yFinal = rawY + (nearest - rawY) * PULL;
+            yFinal = Math.round(yFinal);
+          }
+        }
+        
+        // Show ghost slot preview
+        const ghost = ensureGhost();
+        if (ghost) {
+          ghost.style.top = `${yFinal}px`;
+          ghost.style.height = `${dragDuration}px`;
+        }
+        
+        // Y is timeline snapped
+        const newTop = draggingEl.__dragData.startPageY + (yFinal - dragStartMins);
+        draggingEl.style.top = `${newTop}px`;
+        
+        // X is free and always under cursor
+        draggingEl.style.left = `${e.clientX - dragGrabOffsetX}px`;
+        
+        // Only rotate for flair
+        draggingEl.style.transform = `rotate(${dragRotation}deg)`;
+        
+        // Update task data in memory (will snap fully on mouseup)
+        const task = tasks.find(t => t.id === draggingTaskId);
+        if (task) {
+          task.startTime = minutesToTime(yFinal);
+          task.endTime = minutesToTime(yFinal + dragDuration);
+        }
+      }
+    });
+    
+    // Global pointer up handler
+    document.addEventListener('pointerup', (e) => {
+      if (e.pointerId !== activePointerId) return;
+      
+      if (gestureMode === 'resizing' || gestureMode === 'dragging') {
+        document.body.style.cursor = '';
+        document.body.classList.remove('drag-active'); // Restore time indicators
+        
+        // Handle drag end with settling animation
+        if (isDraggingTask) {
+          const draggingEl = document.querySelector(`.task-block[data-task-id="${draggingTaskId}"]`);
+          if (draggingEl) {
+            // Final vertical snap to 5-minute grid
+            const task = tasks.find(t => t.id === draggingTaskId);
+            if (task) {
+              const STEP_Y = 5;
+              const currentMins = timeToMinutes(task.startTime);
+              const finalYSnapped = Math.round(currentMins / STEP_Y) * STEP_Y;
+              const clampedY = Math.max(0, Math.min(1440 - dragDuration, finalYSnapped));
+              
+              task.startTime = minutesToTime(clampedY);
+              task.endTime = minutesToTime(clampedY + dragDuration);
+            }
+            
+            // Add settling class for smooth animation
+            draggingEl.classList.add('settling');
+            
+            // Reset transform and positioning to snap back
+            draggingEl.style.transform = '';
+            draggingEl.style.zIndex = '';
+            
+            if (draggingEl.__dragData) {
+              draggingEl.style.position = draggingEl.__dragData.originalPosition;
+              draggingEl.style.left = draggingEl.__dragData.originalLeft;
+              draggingEl.style.right = draggingEl.__dragData.originalRight;
+              draggingEl.style.width = '';
+              delete draggingEl.__dragData;
+            }
+            
+            // Remove settling class after animation
+            setTimeout(() => {
+              draggingEl.classList.remove('settling');
+            }, 160);
+          }
+        }
+        
+        document.querySelectorAll('.task-block').forEach(b => b.classList.remove('dragging'));
+        
+        // Clear ghost and reset snap state on drag end
+        clearGhost();
+        ySnapState.snapped = false;
+        ySnapState.value = 0;
+        
+        if (isResizingTask || isDraggingTask) {
+          // Final snap on release for resize
+          if (gestureMode === 'resizing') {
+            const task = tasks.find(t => t.id === resizingTaskId);
+            if (task) {
+              const startMins = timeToMinutes(task.startTime);
+              const endMins = timeToMinutes(task.endTime);
+              task.startTime = minutesToTime(Math.round(startMins / 5) * 5);
+              task.endTime = minutesToTime(Math.round(endMins / 5) * 5);
+            }
+          }
+          
+          saveToHistory();
+          renderTasks(); // Final render to ensure everything is properly positioned
+        }
+        
+        // Reset all state
+        gestureMode = 'none';
+        activePointerId = null;
+        isResizingTask = false;
+        isDraggingTask = false;
+        resizingTaskId = null;
+        draggingTaskId = null;
+        dragStartY = 0;
+        dragStartX = 0;
+        dragRotation = 0;
+        dragStartTime = 0;
+        dragGrabOffsetX = 0;
+        dragGrabOffsetY = 0;
+        dragColumnRect = null;
+      }
+    });
 
     function syncTimeLabels() {
       const hourRows = document.querySelectorAll('.hour-row');
@@ -1787,6 +2776,7 @@
       
       taskStartTimeInput.value = startTime;
       taskEndTimeInput.value = endTime;
+      updateModalTimeDisplay();
       
       modalBackdrop.classList.add('visible');
       taskTitleInput.focus();
@@ -1796,19 +2786,35 @@
       const task = tasks.find(t => t.id === taskId);
       if (!task) return;
       
+      // Cancel any drag state
+      isDraggingTask = false;
+      draggingTaskId = null;
+      dragStartY = 0;
+      dragStartX = 0;
+      document.body.style.cursor = '';
+      
       editingTaskIds = [taskId];
       taskTitleInput.value = task.title;
       taskNotesInput.value = task.notes;
       setModalTags(task.tags || []);
       taskStartTimeInput.value = task.startTime;
       taskEndTimeInput.value = task.endTime;
+      updateModalTimeDisplay();
       
       modalBackdrop.classList.add('visible');
       taskTitleInput.focus();
+      taskTitleInput.select(); // Auto-select text when editing
     }
 
     function openModalForMultipleTasks() {
       if (selectedTasks.size === 0) return;
+      
+      // Cancel any drag state
+      isDraggingTask = false;
+      draggingTaskId = null;
+      dragStartY = 0;
+      dragStartX = 0;
+      document.body.style.cursor = '';
       
       editingTaskIds = Array.from(selectedTasks);
       const selectedTaskObjs = tasks.filter(t => selectedTasks.has(t.id));
@@ -1825,9 +2831,11 @@
       setModalTags(firstTask.tags || []);
       taskStartTimeInput.value = firstTask.startTime;
       taskEndTimeInput.value = lastTask.endTime;
+      updateModalTimeDisplay();
       
       modalBackdrop.classList.add('visible');
       taskTitleInput.focus();
+      taskTitleInput.select(); // Auto-select text when editing
     }
 
     function closeModal() {
@@ -1857,18 +2865,7 @@
         return;
       }
 
-      // Check for overlaps (excluding tasks being edited)
-      const hasOverlap = tasks.some(t => {
-        if (editingTaskIds.includes(t.id)) return false;
-        const tStart = timeToMinutes(t.startTime);
-        const tEnd = timeToMinutes(t.endTime);
-        return (startMins < tEnd && endMins > tStart);
-      });
-
-      if (hasOverlap) {
-        alert('This time overlaps with another task');
-        return;
-      }
+      // Allow overlapping tasks (layering)
 
       if (editingTaskIds.length > 0) {
         // If editing multiple tasks, delete all and create one merged task
@@ -1939,59 +2936,269 @@
     // Audio notification handler
     const audioRemoveBtn = document.getElementById('audio-remove');
     
-    function loadAudioFile() {
-      const savedAudio = localStorage.getItem('dayPlannerAudioFile');
-      const savedAudioName = localStorage.getItem('dayPlannerAudioName');
+    // IndexedDB for audio storage
+    let audioDB = null;
+    let currentAudioFile = null;
+    
+    function initAudioDB() {
+      const request = indexedDB.open('DayPlannerDB', 1);
       
-      if (savedAudio && savedAudioName) {
-        // Convert base64 back to blob
-        fetch(savedAudio)
-          .then(res => res.blob())
-          .then(blob => {
-            const url = URL.createObjectURL(blob);
-            notificationAudio = new Audio(url);
-            audioStatus.textContent = `✓ ${savedAudioName}`;
-            audioStatus.style.color = 'var(--accent)';
-            audioRemoveBtn.style.display = 'block';
-          })
-          .catch(err => console.log('Failed to load audio:', err));
-      }
+      request.onerror = () => console.log('IndexedDB error');
+      
+      request.onsuccess = (e) => {
+        audioDB = e.target.result;
+        loadAudioFile();
+      };
+      
+      request.onupgradeneeded = (e) => {
+        const db = e.target.result;
+        if (!db.objectStoreNames.contains('audio')) {
+          db.createObjectStore('audio');
+        }
+      };
+    }
+    
+    function loadAudioFile() {
+      if (!audioDB) return;
+      
+      const transaction = audioDB.transaction(['audio'], 'readonly');
+      const store = transaction.objectStore('audio');
+      const request = store.get('notificationAudio');
+      
+      request.onsuccess = () => {
+        const result = request.result;
+        if (result && result.blob && result.name) {
+          const url = URL.createObjectURL(result.blob);
+          notificationAudio = new Audio(url);
+          currentAudioFile = result.blob;
+          audioStatus.textContent = `✓ ${result.name}`;
+          audioStatus.style.color = 'var(--accent)';
+          audioRemoveBtn.style.display = 'block';
+        }
+      };
     }
     
     function saveAudioFile(file) {
-      const reader = new FileReader();
-      reader.onload = function(e) {
-        localStorage.setItem('dayPlannerAudioFile', e.target.result);
-        localStorage.setItem('dayPlannerAudioName', file.name);
-      };
-      reader.readAsDataURL(file);
+      if (!audioDB) return;
+      
+      const transaction = audioDB.transaction(['audio'], 'readwrite');
+      const store = transaction.objectStore('audio');
+      store.put({ blob: file, name: file.name }, 'notificationAudio');
     }
     
     function removeAudioFile() {
       notificationAudio = null;
+      currentAudioFile = null;
       audioStatus.textContent = '';
       audioRemoveBtn.style.display = 'none';
       notificationAudioInput.value = '';
-      localStorage.removeItem('dayPlannerAudioFile');
-      localStorage.removeItem('dayPlannerAudioName');
+      
+      if (audioDB) {
+        const transaction = audioDB.transaction(['audio'], 'readwrite');
+        const store = transaction.objectStore('audio');
+        store.delete('notificationAudio');
+      }
     }
     
     notificationAudioInput.addEventListener('change', (e) => {
       const file = e.target.files[0];
       if (file) {
+        currentAudioFile = file;
         const url = URL.createObjectURL(file);
         notificationAudio = new Audio(url);
         audioStatus.textContent = `✓ ${file.name}`;
         audioStatus.style.color = 'var(--accent)';
         audioRemoveBtn.style.display = 'block';
+        
+        // Save to IndexedDB
         saveAudioFile(file);
       }
     });
     
     audioRemoveBtn.addEventListener('click', removeAudioFile);
+    
+    // Calendar functions
+    const calendarModal = document.getElementById('calendar-modal');
+    const calendarBtn = document.getElementById('calendar-btn');
+    const calendarGrid = document.getElementById('calendar-grid');
+    const calMonthYear = document.getElementById('cal-month-year');
+    const calPrevMonth = document.getElementById('cal-prev-month');
+    const calNextMonth = document.getElementById('cal-next-month');
+    const calToday = document.getElementById('cal-today');
+    const calClose = document.getElementById('cal-close');
+    const currentDateDisplay = document.getElementById('current-date-display');
+    
+    let calendarViewDate = new Date();
+    
+    function updateDateDisplay() {
+      currentDateDisplay.textContent = formatDateDisplay(currentDate);
+    }
+    
+    function openCalendar() {
+      calendarViewDate = new Date(currentDate);
+      renderCalendar();
+      calendarModal.classList.add('visible');
+    }
+    
+    function closeCalendar() {
+      calendarModal.classList.remove('visible');
+    }
+    
+    function renderCalendar() {
+      const year = calendarViewDate.getFullYear();
+      const month = calendarViewDate.getMonth();
+      
+      // Update title
+      const monthNames = ['January', 'February', 'March', 'April', 'May', 'June',
+        'July', 'August', 'September', 'October', 'November', 'December'];
+      calMonthYear.textContent = `${monthNames[month]} ${year}`;
+      
+      // Clear grid
+      calendarGrid.innerHTML = '';
+      
+      // Get first day of month and number of days
+      const firstDay = new Date(year, month, 1).getDay();
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+      const daysInPrevMonth = new Date(year, month, 0).getDate();
+      
+      // Add days from previous month
+      for (let i = firstDay - 1; i >= 0; i--) {
+        const day = daysInPrevMonth - i;
+        const dayEl = document.createElement('div');
+        dayEl.className = 'calendar-day other-month';
+        dayEl.textContent = day;
+        calendarGrid.appendChild(dayEl);
+      }
+      
+      // Add days of current month
+      for (let day = 1; day <= daysInMonth; day++) {
+        const date = new Date(year, month, day);
+        const dateKey = formatDateKey(date);
+        const dayEl = document.createElement('div');
+        dayEl.className = 'calendar-day';
+        dayEl.textContent = day;
+        
+        // Check if today
+        if (isToday(date)) {
+          dayEl.classList.add('today');
+        }
+        
+        // Check if selected
+        if (dateKey === formatDateKey(currentDate)) {
+          dayEl.classList.add('selected');
+        }
+        
+        // Check if has tasks - show count badge for 3+
+        const taskCount = allTasks[dateKey] ? allTasks[dateKey].length : 0;
+        if (taskCount > 0) {
+          dayEl.classList.add('has-tasks');
+          if (taskCount >= 3) {
+            const badge = document.createElement('span');
+            badge.className = 'task-badge';
+            badge.textContent = taskCount;
+            badge.style.cssText = 'position:absolute;top:2px;right:2px;background:var(--accent);color:white;border-radius:50%;width:14px;height:14px;font-size:8px;display:flex;align-items:center;justify-content:center;font-weight:600;';
+            dayEl.style.position = 'relative';
+            dayEl.appendChild(badge);
+          }
+        }
+        
+        dayEl.addEventListener('click', () => {
+          switchToDate(date);
+          closeCalendar();
+        });
+        
+        calendarGrid.appendChild(dayEl);
+      }
+      
+      // Add days from next month
+      const totalCells = calendarGrid.children.length;
+      const remainingCells = 42 - totalCells; // 6 weeks
+      for (let day = 1; day <= remainingCells; day++) {
+        const dayEl = document.createElement('div');
+        dayEl.className = 'calendar-day other-month';
+        dayEl.textContent = day;
+        calendarGrid.appendChild(dayEl);
+      }
+    }
+    
+    calendarBtn.addEventListener('click', openCalendar);
+    calClose.addEventListener('click', closeCalendar);
+    calendarModal.addEventListener('click', (e) => {
+      if (e.target === calendarModal) closeCalendar();
+    });
+    
+    calPrevMonth.addEventListener('click', () => {
+      calendarViewDate.setMonth(calendarViewDate.getMonth() - 1);
+      renderCalendar();
+    });
+    
+    calNextMonth.addEventListener('click', () => {
+      calendarViewDate.setMonth(calendarViewDate.getMonth() + 1);
+      renderCalendar();
+    });
+    
+    calToday.addEventListener('click', () => {
+      switchToDate(new Date());
+      closeCalendar();
+    });
 
+    // Export/Import functionality
+    const exportBtn = document.getElementById('export-btn');
+    const importBtn = document.getElementById('import-btn');
+    const importFile = document.getElementById('import-file');
+    
+    exportBtn.addEventListener('click', () => {
+      const dataStr = JSON.stringify(allTasks, null, 2);
+      const blob = new Blob([dataStr], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `day-planner-${formatDateKey(new Date())}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    });
+    
+    importBtn.addEventListener('click', () => {
+      importFile.click();
+    });
+    
+    importFile.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        try {
+          const imported = JSON.parse(event.target.result);
+          
+          if (confirm('Import tasks? This will replace all existing tasks.')) {
+            allTasks = imported;
+            localStorage.setItem('dayPlannerAllTasks', JSON.stringify(allTasks));
+            
+            // Reload current date tasks
+            const dateKey = formatDateKey(currentDate);
+            tasks = allTasks[dateKey] || [];
+            
+            // Reset history
+            history = [];
+            historyIndex = -1;
+            if (tasks.length > 0) saveToHistory();
+            
+            generateTimeline();
+            alert('Tasks imported successfully!');
+          }
+        } catch (err) {
+          alert('Failed to import: Invalid JSON file');
+        }
+        importFile.value = ''; // Reset input
+      };
+      reader.readAsText(file);
+    });
+    
     // Event listeners
-    generateBtn.addEventListener('click', generateTimeline);
+    
     newTaskBtn.addEventListener('click', () => openModalForNewTask());
     resetBtn.addEventListener('click', resetAll);
     modalClose.addEventListener('click', closeModal);
@@ -2004,20 +3211,65 @@
     });
 
     document.addEventListener('keydown', (e) => {
+      // Don't trigger shortcuts when typing in inputs
+      const isTyping = e.target.matches('input, textarea');
+      
       if (e.key === 'Escape' && modalBackdrop.classList.contains('visible')) {
         closeModal();
       }
       
-      // Undo/Redo shortcuts
+      // Enter to save modal
+      if (e.key === 'Enter' && modalBackdrop.classList.contains('visible') && !e.target.matches('textarea')) {
+        e.preventDefault();
+        saveModal();
+      }
+      
+      // Undo/Redo shortcuts (disabled when modal is open)
       if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'z') {
-        e.preventDefault();
-        undo();
+        if (!modalBackdrop.classList.contains('visible')) {
+          e.preventDefault();
+          undo();
+        }
       } else if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'z') {
+        if (!modalBackdrop.classList.contains('visible')) {
+          e.preventDefault();
+          redo();
+        }
+      }
+      
+      // N for new task
+      if (!isTyping && e.key.toLowerCase() === 'n' && !e.ctrlKey && !e.metaKey) {
         e.preventDefault();
-        redo();
+        openModalForNewTask();
+      }
+      
+      // Delete for selected task
+      if (!isTyping && (e.key === 'Delete' || e.key === 'Backspace') && selectedTasks.size > 0) {
+        e.preventDefault();
+        selectedTasks.forEach(id => deleteTask(id));
+        selectedTasks.clear();
       }
     });
 
+    // Double-click timeline to create task
+    tasksColumnEl.addEventListener('dblclick', (e) => {
+      if (e.target.closest('.task-block')) return; // Don't create if clicking on task
+      
+      const track = document.querySelector('.timeline-track');
+      if (!track) return;
+      
+      const rect = track.getBoundingClientRect();
+      const clickY = e.clientY - rect.top + tasksColumnEl.parentElement.scrollTop;
+      const clickMinutes = Math.round(clickY); // 1px = 1 minute
+      
+      // Snap to 15-minute intervals
+      const snappedMinutes = Math.round(clickMinutes / 15) * 15;
+      const startTime = minutesToTime(snappedMinutes);
+      const endTime = minutesToTime(snappedMinutes + 60); // 1 hour default
+      
+      openModalForNewTask(startTime, endTime);
+    });
+    
     // Global mouse handlers for box selection
     document.addEventListener('mousedown', handleMouseDown);
 
@@ -2109,13 +3361,13 @@
     // Initialize
     window.addEventListener('load', function() {
       updateCurrentTime();
+      updateDateDisplay();
       setInterval(() => {
         updateCurrentTime();
         checkTimeJump();
       }, 1000);
       loadTasks();
-      loadTimeSettings();
-      loadAudioFile();
+      initAudioDB(); // Initialize IndexedDB and load audio
       generateTimeline();
       
       // Initialize history with current state
