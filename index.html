@@ -756,8 +756,46 @@
       gap: 4px;
       z-index: 1;
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
-      overflow: visible;
-      min-height: 70px;
+      overflow: hidden;
+      min-height: 0;
+    }
+
+    .task-block.compact {
+      padding-top: 7px;
+      padding-bottom: 7px;
+      gap: 2px;
+    }
+
+    .task-block.compact .task-notes {
+      display: none;
+    }
+
+    .task-block.compact .task-title {
+      line-height: 1.25;
+    }
+
+    .task-block.compact .task-time {
+      font-size: 11px;
+      line-height: 1.2;
+      padding-top: 0;
+      padding-bottom: 0;
+      border-top: 0;
+    }
+
+    .task-block.mini {
+      padding-top: 5px;
+      padding-bottom: 5px;
+      gap: 0;
+    }
+
+    .task-block.mini .task-notes,
+    .task-block.mini .task-time {
+      display: none;
+    }
+
+    .task-block.mini .task-title {
+      font-size: 12px;
+      line-height: 1.2;
     }
     
     .task-block.dragging {
@@ -2271,7 +2309,8 @@
 
         const primaryTag = getPrimaryTag(task.tags || []);
         const block = document.createElement('div');
-        block.className = `task-block${height >= 120 ? ' tall' : ''}`;
+        const sizeClass = height < 42 ? ' mini' : height < 70 ? ' compact' : '';
+        block.className = `task-block${height >= 120 ? ' tall' : ''}${sizeClass}`;
         block.dataset.taskId = task.id;
         if (primaryTag) block.dataset.primaryTag = primaryTag;
         block.style.top = `${topPosition}px`;
