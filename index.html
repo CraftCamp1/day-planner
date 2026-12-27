@@ -557,7 +557,27 @@
       position: relative;
       width: 100%;
       background: var(--bg-surface);
-      cursor: default;
+      cursor: crosshair;
+      touch-action: pan-y;
+    }
+
+    .timeline-container:focus-visible { outline-offset: -2px; }
+    #slot-preview {
+      position: absolute;
+      inset-inline: 0;
+      border-top: 1px dashed var(--ink-muted);
+      pointer-events: none;
+      z-index: 10;
+    }
+    #slot-preview span {
+      position: absolute;
+      left: 6px;
+      transform: translateY(-50%);
+      padding: 3px 6px;
+      font: 12px var(--font-mono);
+      background: var(--ink-primary);
+      color: var(--ink-inverse);
+      border-radius: var(--r-sm);
     }
 
     /* Day dividers & subtle drafting grid */
@@ -842,6 +862,23 @@
       flex: 1;
     }
 
+    .overlap-icon {
+      flex: none;
+      color: var(--signal-hover);
+    }
+    .task-time .overlap-icon {
+      margin-left: 4px;
+      vertical-align: middle;
+    }
+    #task-overlap {
+      font-size: 12px;
+      color: var(--signal-hover);
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+    #task-overlap:not(:empty) { margin-top: 6px; }
+
     .task-title-text {
       overflow: hidden;
       text-overflow: ellipsis;
@@ -961,7 +998,7 @@
     .agenda-check { position: relative; }
     .audio-upload-btn:focus-within { outline: 2px solid var(--signal); }
     .task-block.mini .resize-handle { left: 45%; right: 30%; height: 5px; }
-    @container (max-width: 150px) {
+    @container (max-width: 176px) {
       .task-block:not(.compact, .mini) .task-title-text {
         display: -webkit-box;
         -webkit-line-clamp: 2;
@@ -973,8 +1010,18 @@
       .task-time-inline, .task-tag-dot { display: none !important; }
       .task-block .task-block-row + .task-time { padding-left: 0; }
     }
-    @container (max-width: 88px) {
+    @container (max-width: 114px) {
       .task-time, .task-check-btn, .move-grip { display: none !important; }
+      .task-block.compact .task-title-text {
+        white-space: normal;
+        overflow-wrap: anywhere;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+      }
+    }
+    @container (max-width: 65px) {
+      .overlap-icon { display: none; }
     }
 
     #preview-label {
@@ -1387,6 +1434,11 @@
       transform: translateY(0) scale(1);
     }
 
+    @starting-style {
+      .modal-backdrop.visible { opacity: 0; }
+      .modal-backdrop.visible .modal-card { transform: translateY(8px) scale(0.99); }
+    }
+
     .modal-header {
       display: flex;
       align-items: flex-start;
@@ -1784,6 +1836,17 @@
       pointer-events: none;
     }
 
+    #toast-undo {
+      color: inherit;
+      font-weight: 600;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      padding: 12px;
+      margin: -8px -6px -8px 4px;
+    }
+    #toast-undo:focus-visible { outline-color: currentColor; outline-offset: -5px; }
+    .toast.visible #toast-undo { pointer-events: auto; }
+
     .toast {
       width: max-content;
       max-width: calc(100vw - 32px);
@@ -1824,14 +1887,16 @@
 
     /* Responsive layout */
     @media (max-width: 960px), (pointer: coarse) {
-      .task-block { padding-right: 34px; }
-      .task-block.mini { padding-right: 34px; }
+      @container (min-width: 115px) {
+        .task-block-row, .task-time, .task-notes { margin-right: 26px; }
+      }
       .task-block .resize-handle { right: 36px; }
       .task-block:not(.mini) .resize-handle { height: 10px; }
       .task-block:not(.mini) .resize-handle::after { opacity: .25; }
       .task-block.compact .resize-handle::after { display: none; }
       .task-block.compact { justify-content: center; padding-block: 2px; }
       .task-block .task-time, .task-block .task-notes { padding-left: 24px; }
+      .task-title { cursor: pointer; }
       .move-grip {
         display: grid;
         place-items: center;
@@ -1995,6 +2060,7 @@
     }
 
     @media (prefers-reduced-motion: reduce) {
+      .btn:active { transform: none; }
       *, *::before, *::after {
         transition-duration: 0.01ms !important;
         animation-duration: 0.01ms !important;
@@ -2115,8 +2181,9 @@
 
         <div class="mobile-filter-bar" id="mobile-filter-bar"></div>
 
-        <div class="timeline-container" id="timeline-container" tabindex="0" role="region" aria-label="Schedule">
+        <div class="timeline-container" id="timeline-container" tabindex="0" role="region" aria-label="Schedule" aria-description="Use up and down to choose a time, left and right to change day, and Enter to add a task.">
           <div class="timeline-wrapper">
+            <div id="slot-preview" hidden aria-hidden="true"><span></span></div>
             <div class="time-labels" id="time-labels"></div>
             <div class="tasks-column" id="tasks-column"></div>
           </div>
@@ -2228,7 +2295,7 @@
             <kbd>Shift+↑ ↓</kbd><span>Adjust end time</span>
             <kbd>Alt</kbd><span>Fine tune by 1 minute</span>
             <kbd>Del</kbd><span>Delete selected</span>
-            <kbd>Dbl-click</kbd><span>Add at time slot</span>
+            <kbd>Click</kbd><span>Add at time slot</span>
           </div>
         </section>
       </aside>
@@ -2281,6 +2348,7 @@
             <div class="time-picker-dropdown" id="task-end-time-dropdown"></div>
           </div>
         </div>
+        <div id="task-overlap" role="status"></div>
       </div>
 
       <div class="field-group">
@@ -2344,7 +2412,10 @@
   </dialog>
 
   <div class="toast-region" aria-live="polite">
-    <div id="toast" class="toast"></div>
+    <div class="toast">
+      <span id="toast"></span>
+      <button type="button" id="toast-undo" hidden>Undo</button>
+    </div>
   </div>
 
   <script>
@@ -2456,15 +2527,29 @@
         .replace(/'/g, '&#39;');
     }
 
-    function showToast(message) {
-      if (!toastEl) return;
-      toastEl.textContent = message;
-      toastEl.classList.add('visible');
+    const toastUndo = document.getElementById('toast-undo');
+    function dismissToast() {
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => {
-        toastEl.classList.remove('visible');
-      }, 2200);
+      toastEl.parentElement.classList.remove('visible');
+      toastUndo.hidden = true;
     }
+
+    function showToast(message, canUndo = false) {
+      clearTimeout(toastTimer);
+      toastEl.textContent = message;
+      toastUndo.hidden = !canUndo;
+      toastEl.parentElement.classList.add('visible');
+      toastTimer = setTimeout(dismissToast, canUndo ? 8000 : 2200);
+    }
+
+    toastUndo.addEventListener('click', () => {
+      undo();
+      timelineContainerEl.focus({ preventScroll: true });
+    });
+    toastUndo.addEventListener('focus', () => clearTimeout(toastTimer));
+    toastUndo.addEventListener('blur', () => {
+      if (!toastUndo.hidden) toastTimer = setTimeout(dismissToast, 8000);
+    });
 
     function suppressClick(ms = 240) {
       suppressClickUntil = performance.now() + ms;
@@ -2639,12 +2724,20 @@
             damaged = true;
             continue;
           }
-          let id = String(task.id ?? '');
+          const validId = typeof task.id === 'string' || typeof task.id === 'number';
+          let id = validId ? String(task.id) : '';
+          if ((!validId && task.id != null) || (task.completed != null && typeof task.completed !== 'boolean') ||
+              (task.notes != null && typeof task.notes !== 'string') ||
+              (task.tags != null && (!Array.isArray(task.tags) || task.tags.some(t => typeof t !== 'string')))) {
+            damaged = true;
+          }
           if (!id || ids.has(id) || /[\0\r\n]/.test(id)) id = generateId();
           ids.add(id);
           const tags = Array.isArray(task.tags) ? task.tags.filter(tag => typeof tag === 'string') : [];
           const notes = typeof task.notes === 'string' ? task.notes : '';
-          bucket.push({ ...task, id, dateKey, startTime, endTime, notes, tags });
+          const record = { ...task, id, dateKey, startTime, endTime, notes, tags };
+          if (typeof record.completed !== 'boolean') delete record.completed;
+          bucket.push(record);
         }
         if (bucket.length) schedule[dateKey] = bucket.sort((a, b) => a.startTime.localeCompare(b.startTime));
       }
@@ -2656,7 +2749,9 @@
       try {
         // Preserve the original before replacing a damaged schedule, even on quota failure.
         if (unreadableTasks !== null) {
-          localStorage.setItem(taskKey + '.recovery.' + Date.now(), unreadableTasks);
+          let stamp = Date.now();
+          while (localStorage.getItem(taskKey + '.recovery.' + stamp) !== null) stamp++;
+          localStorage.setItem(taskKey + '.recovery.' + stamp, unreadableTasks);
           unreadableTasks = null;
         }
         localStorage.setItem(taskKey, JSON.stringify(allTasks));
@@ -2743,11 +2838,13 @@
     function updateHistoryButtons() {
       if (undoBtn) undoBtn.disabled = historyIndex <= 0;
       if (redoBtn) redoBtn.disabled = historyIndex >= history.length - 1;
+      resetBtn.disabled = !Object.keys(allTasks).length;
     }
 
     function saveToHistory() {
       const snapshot = JSON.stringify(allTasks);
       if (history[historyIndex] === snapshot) return;
+      dismissToast();
       history.splice(historyIndex + 1);
       history.push(snapshot);
       if (history.length > MAX_HISTORY) history.shift();
@@ -2836,10 +2933,22 @@
       syncCurrentDateTasks();
       saveToHistory();
       renderTasks();
+      showToast(idSet.size === 1 ? 'Task deleted' : 'Tasks deleted', true);
     }
 
-    function deleteTask(id) {
-      deleteTasks([id]);
+    // Buckets are sorted by start. The minimum display height must not create false conflicts.
+    function overlappingIds(sortedTasks) {
+      const overlaps = new Set();
+      let latest;
+      for (const task of sortedTasks) {
+        if (latest?.dateKey !== task.dateKey) latest = null;
+        if (latest && latest.endTime > task.startTime) {
+          overlaps.add(latest.id);
+          overlaps.add(task.id);
+        }
+        if (!latest || task.endTime > latest.endTime) latest = task;
+      }
+      return overlaps;
     }
 
     /* Overlap lane layout (side-by-side columns when tasks collide) */
@@ -2977,7 +3086,7 @@
       }
       timelineDatePopupEl.textContent = scheduled
         ? formatDuration(scheduled) + ' scheduled'
-        : 'Double-click a time to add a task';
+        : 'Click a time to add a task';
       if (toolbarSummaryEl) {
         toolbarSummaryEl.textContent = filteredDayTasks.length === 1
           ? '1 task'
@@ -3165,6 +3274,7 @@
         return;
       }
 
+      const overlaps = overlappingIds(dayTasks);
       dayTasks.forEach(task => {
         const row = document.createElement('div');
         row.className = `agenda-row${task.completed ? ' completed' : ''}`;
@@ -3193,6 +3303,7 @@
         const time = document.createElement('div');
         time.className = 'agenda-row-time';
         time.textContent = `${task.startTime} - ${task.endTime}`;
+        if (overlaps.has(task.id)) time.textContent += ' · Overlap';
         main.appendChild(title);
         main.appendChild(time);
 
@@ -3244,6 +3355,7 @@
 
       const filteredTasks = getVisibleTasks();
       const layout = layoutOverlappingTasks(filteredTasks);
+      const overlaps = overlappingIds(filteredTasks);
 
       filteredTasks.forEach(task => {
         const startMins = timeToMinutes(task.startTime);
@@ -3254,7 +3366,8 @@
 
         const primaryTag = getPrimaryTag(task.tags || []);
         const block = document.createElement('div');
-        const sizeClass = height < 44 ? ' mini' : height < 72 ? ' compact' : '';
+        const compact = height >= 44 && height < 72;
+        const sizeClass = height < 44 ? ' mini' : compact ? ' compact' : '';
         block.className = `task-block${height >= 120 ? ' tall' : ''}${sizeClass}${task.completed ? ' completed' : ''}${selectedTasks.has(task.id) ? ' selected' : ''}`;
         block.dataset.taskId = task.id;
         block.dataset.dateKey = task.dateKey;
@@ -3278,16 +3391,20 @@
         const checkSvg = task.completed
           ? `<svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>`
           : '';
+        const conflict = overlaps.has(task.id);
+        const overlapIcon = conflict
+          ? '<svg class="overlap-icon" aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1" y="1" width="9" height="9" rx="2"/><rect x="6" y="6" width="9" height="9" rx="2"/></svg>'
+          : '';
         const dotHtml = primaryTag ? `<span class="task-tag-dot ${primaryTag}"></span>` : '';
 
         block.innerHTML = `
           <div class="resize-handle top" data-task-id="${escapeHtml(task.id)}"></div>
           <div class="task-block-row">
             <button type="button" class="task-check-btn${task.completed ? ' checked' : ''}" data-action="toggle-complete" data-task-id="${escapeHtml(task.id)}" aria-label="${escapeHtml(task.completed ? `Mark ${task.title} incomplete` : `Mark ${task.title} complete`)}" aria-pressed="${Boolean(task.completed)}">${checkSvg}</button>
-            <button type="button" class="task-title">${dotHtml}<span class="task-title-text">${escapeHtml(task.title)}</span></button>
+            <button type="button" class="task-title">${compact ? dotHtml : overlapIcon || dotHtml}<span class="task-title-text">${escapeHtml(task.title)}</span></button>
             <span class="task-time-inline">${escapeHtml(task.startTime)}</span>
           </div>
-          <div class="task-time">${escapeHtml(task.startTime)} - ${escapeHtml(task.endTime)}</div>
+          <div class="task-time">${escapeHtml(task.startTime)} - ${escapeHtml(task.endTime)}${compact ? overlapIcon : ''}</div>
           ${task.notes ? `<div class="task-notes">${escapeHtml(task.notes)}</div>` : ''}
           <span class="move-grip" aria-hidden="true">
             <svg width="14" height="18" viewBox="0 0 14 18" fill="currentColor">
@@ -3300,9 +3417,10 @@
         `;
 
         const editBtn = block.querySelector('.task-title');
-        editBtn.setAttribute('aria-label', 'Edit ' + task.title + ', ' + task.startTime + ' to ' + task.endTime);
+        const warning = conflict ? ' · Overlaps another task' : '';
+        editBtn.setAttribute('aria-label', 'Edit ' + task.title + ', ' + task.startTime + ' to ' + task.endTime + warning);
         editBtn.setAttribute('aria-pressed', String(selectedTasks.has(task.id)));
-        editBtn.title = task.title + ' · ' + task.startTime + ' – ' + task.endTime;
+        editBtn.title = task.title + ' · ' + task.startTime + ' – ' + task.endTime + warning;
         const checkBtn = block.querySelector('[data-action="toggle-complete"]');
         checkBtn.addEventListener('pointerdown', (e) => e.stopPropagation());
         checkBtn.addEventListener('click', (e) => {
@@ -3530,14 +3648,16 @@
       isBoxSelecting = true;
       document.body.classList.add('box-selecting');
       if (!e.shiftKey && selectedTasks.size) {
+        suppressClick();
         selectedTasks.clear();
         renderTasks();
       }
     }
 
     function handleMouseUp() {
-      if (isBoxSelecting && selectionBox && selectedTasks.size > 0) {
-        openModalForMultipleTasks();
+      if (selectionBox) {
+        suppressClick();
+        if (selectedTasks.size) openModalForMultipleTasks();
       }
       cancelBoxSelection();
     }
@@ -3585,16 +3705,67 @@
     });
     window.addEventListener('blur', cancelBoxSelection);
 
-    /* Double-click empty timeline slot to create task (accurate scroll math) */
-    tasksColumnEl.addEventListener('dblclick', (e) => {
-      if (e.target.closest('.task-block') || performance.now() < suppressClickUntil) return;
-      const track = document.querySelector('.timeline-track');
-      if (!track) return;
-      const rect = track.getBoundingClientRect();
-      const clickY = e.clientY - rect.top;
-      const slot = getDateTimeFromAbsoluteMinutes(Math.floor(clickY));
+    const slotPreview = document.getElementById('slot-preview');
+
+    function slotAt(y) {
+      const slot = getDateTimeFromAbsoluteMinutes(Math.floor(y));
       const start = Math.min(Math.round(slot.minutes / 5) * 5, MINUTES_PER_DAY - 5);
-      openModalForNewTask(minutesToTime(start), minutesToTime(start + 60), slot.dateKey);
+      return { dateKey: slot.dateKey, time: minutesToTime(start), end: minutesToTime(start + 60),
+        top: slot.absoluteMinutes - slot.minutes + start };
+    }
+
+    function previewSlot(slot) {
+      slotPreview.hidden = false;
+      slotPreview.style.top = slot.top + 'px';
+      slotPreview.firstElementChild.textContent = slot.time;
+      if (timelineContainerEl.matches(':focus-visible')) {
+        timelineContainerEl.setAttribute('aria-label', 'Schedule, ' + formatDateChip(parseDateKey(slot.dateKey)) + ' ' + slot.time);
+      }
+    }
+
+    function addAtSlot(slot) {
+      slotPreview.hidden = true;
+      openModalForNewTask(slot.time, slot.end, slot.dateKey);
+    }
+
+    tasksColumnEl.addEventListener('pointermove', e => {
+      if (e.pointerType !== 'mouse' || e.buttons || e.target.closest('.task-block')) {
+        slotPreview.hidden = true;
+        return;
+      }
+      previewSlot(slotAt(e.clientY - tasksColumnEl.getBoundingClientRect().top));
+    });
+    tasksColumnEl.addEventListener('pointerleave', () => { slotPreview.hidden = true; });
+    tasksColumnEl.addEventListener('click', e => {
+      if (e.target.closest('.task-block') || e.shiftKey || e.ctrlKey || e.metaKey ||
+          performance.now() < suppressClickUntil || modalBackdrop.open) return;
+      addAtSlot(slotAt(e.clientY - tasksColumnEl.getBoundingClientRect().top));
+    });
+
+    function keyboardSlot() {
+      return slotAt(timelineContainerEl.scrollTop + timelineAnchor());
+    }
+
+    timelineContainerEl.addEventListener('focus', () => {
+      if (timelineContainerEl.matches(':focus-visible')) previewSlot(keyboardSlot());
+    });
+    timelineContainerEl.addEventListener('blur', () => {
+      slotPreview.hidden = true;
+      timelineContainerEl.setAttribute('aria-label', 'Schedule');
+    });
+    timelineContainerEl.addEventListener('keydown', e => {
+      if (e.target !== timelineContainerEl || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        if (!e.repeat) addAtSlot(keyboardSlot());
+        return;
+      }
+      const step = e.shiftKey ? 60 : 5;
+      const delta = { ArrowUp: -step, ArrowDown: step, ArrowLeft: -MINUTES_PER_DAY, ArrowRight: MINUTES_PER_DAY }[e.key];
+      if (!delta) return;
+      e.preventDefault();
+      timelineContainerEl.scrollTop = keyboardSlot().top + delta - timelineAnchor();
+      previewSlot(keyboardSlot());
     });
 
     /* Time picker */
@@ -3649,6 +3820,7 @@
 
       input.addEventListener('input', updateModalTimeDisplay);
       input.addEventListener('keydown', e => {
+        if (e.key === 'Escape' && dropdown.classList.contains('active')) e.preventDefault();
         if (e.key === 'Tab' || e.key === 'Escape') dropdown.classList.remove('active');
       });
 
@@ -3720,11 +3892,21 @@
       modalTaskDateEl.value = dateKey;
     }
 
+    const taskOverlap = document.getElementById('task-overlap');
+    modalTaskDateEl.addEventListener('input', updateModalTimeDisplay);
+
     function updateModalTimeDisplay() {
       const start = parseClock(taskStartTimeInput.value);
       const end = parseClock(taskEndTimeInput.value, true);
       const diff = start && end ? timeToMinutes(end) - timeToMinutes(start) : 0;
       modalTimeRange.textContent = diff > 0 ? formatDuration(diff) : '';
+      const conflicts = diff > 0 ? getTasksForDate(modalTaskDateEl.value).filter(task =>
+        !editingTaskIds.includes(task.id) && task.startTime < end && task.endTime > start) : [];
+      const first = conflicts[0];
+      const more = conflicts.length > 1 ? ' and ' + (conflicts.length - 1) + ' more' : '';
+      taskOverlap.textContent = first
+        ? 'Overlaps ' + first.startTime + '–' + first.endTime + ' · ' + first.title + more : '';
+      taskOverlap.title = taskOverlap.textContent;
     }
 
     tagSelector.addEventListener('click', (e) => {
@@ -3761,17 +3943,13 @@
           : 9 * 60;
         const dayTasks = getTasksForDate(dateKey);
         const roundedMins = Math.ceil(nowMins / 15) * 15;
-        let proposedStart = Math.min(roundedMins, MINUTES_PER_DAY - 60);
-        let proposedEnd = proposedStart + 60;
-
-        // Sorted starts allow a single pass over nested or overlapping intervals.
+        let proposedStart = roundedMins < MINUTES_PER_DAY ? roundedMins : nowMins;
         for (const task of dayTasks) {
-          if (timeToMinutes(task.startTime) >= proposedEnd) break;
-          if (timeToMinutes(task.endTime) > proposedStart) {
-            proposedStart = Math.min(timeToMinutes(task.endTime), MINUTES_PER_DAY - 60);
-            proposedEnd = proposedStart + 60;
-          }
+          if (timeToMinutes(task.startTime) >= proposedStart + 60) break;
+          const end = timeToMinutes(task.endTime);
+          if (end > proposedStart && end < MINUTES_PER_DAY) proposedStart = end;
         }
+        const proposedEnd = Math.min(proposedStart + 60, MINUTES_PER_DAY);
         startTime = minutesToTime(proposedStart);
         endTime = minutesToTime(proposedEnd);
       }
@@ -3958,12 +4136,11 @@
       if (confirm(msg)) {
         deleteTasks(editingTaskIds);
         closeModal();
-        showToast('Deleted');
       }
     }
 
     function resetAll() {
-      if (!confirm('Reset all tasks? This clears every saved day.')) return;
+      if (!Object.keys(allTasks).length || !confirm('Reset all tasks? This clears every saved day.')) return;
       allTasks = {};
       selectedTasks.clear();
       activeFilterTag = null;
@@ -3971,7 +4148,7 @@
       saveToHistory();
       updateTagFilterUI();
       renderTasks();
-      showToast('All tasks cleared');
+      showToast('All tasks cleared', true);
     }
 
     /* Notifications & IndexedDB audio storage (preserves DayPlannerDB/audio/notificationAudio) */
@@ -4108,6 +4285,19 @@
       calendarModal.close();
     }
 
+    calendarGrid.addEventListener('keydown', e => {
+      if (!e.target.matches('button') || e.ctrlKey || e.altKey || e.metaKey) return;
+      const delta = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[e.key];
+      if (!delta) return;
+      e.preventDefault();
+      const date = addDays(calendarViewDate, Number(e.target.dataset.day) - 1 + delta);
+      if (date.getMonth() !== calendarViewDate.getMonth()) {
+        calendarViewDate = new Date(date.getFullYear(), date.getMonth(), 1);
+        renderCalendar();
+      }
+      calendarGrid.querySelector('[data-day="' + date.getDate() + '"]').focus();
+    });
+
     function renderCalendar() {
       const year = calendarViewDate.getFullYear();
       const month = calendarViewDate.getMonth();
@@ -4136,6 +4326,7 @@
         dayEl.type = 'button';
         dayEl.className = 'calendar-day';
         dayEl.textContent = day;
+        dayEl.dataset.day = day;
         if (isToday(date)) {
           dayEl.classList.add('today');
           dayEl.setAttribute('aria-current', 'date');
@@ -4219,7 +4410,8 @@
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
-      URL.revokeObjectURL(url);
+      // Leave the URL alive until the browser has queued the download.
+      setTimeout(() => URL.revokeObjectURL(url), 0);
       showToast('Exported JSON');
     });
 
@@ -4229,12 +4421,19 @@
       const file = e.target.files[0];
       if (!file) return;
       const reader = new FileReader();
+      importBtn.disabled = true;
+      reader.onloadend = () => {
+        importBtn.disabled = false;
+        importFile.value = '';
+      };
       reader.onload = (event) => {
         try {
           const { schedule, damaged } = readSchedule(JSON.parse(event.target.result));
           if (damaged || !Object.keys(schedule).length) {
             showToast('No changes made. Check the dates and tasks in this file.');
-          } else if (confirm('Import tasks? This will replace all existing tasks.')) {
+          } else if (JSON.stringify(schedule) === history[historyIndex]) {
+            showToast('These tasks are already in your planner');
+          } else if (confirm('Replace all current tasks with the tasks in this file?')) {
             allTasks = schedule;
             selectedTasks.clear();
             activeFilterTag = null;
@@ -4242,19 +4441,29 @@
             updateTagFilterUI();
             saveToHistory();
             renderTasks();
-            showToast('Tasks imported');
+            showToast('Tasks imported', true);
           }
         } catch (err) {
           showToast('Import failed: invalid JSON file');
         }
-        importFile.value = '';
       };
-      reader.onerror = () => {
-        showToast('Could not read this file');
-        importFile.value = '';
-      };
+      reader.onerror = () => showToast('Could not read this file');
       reader.readAsText(file);
     });
+
+    // A second click can land on the dialog just opened or the schedule exposed by Save.
+    let clickDialog = null;
+    function guardDialogTransition(e) {
+      const dialog = e.target.closest('dialog');
+      if (e.detail > 1 && dialog !== clickDialog) {
+        e.preventDefault();
+        e.stopPropagation();
+      } else if (e.type === 'click') {
+        clickDialog = dialog;
+      }
+    }
+    document.addEventListener('mousedown', guardDialogTransition, true);
+    document.addEventListener('click', guardDialogTransition, true);
 
     /* Navigation & control listeners */
     prevDayBtn.addEventListener('click', () => switchToDate(addDays(currentDate, -1)));
@@ -4356,12 +4565,14 @@
         const ids = selectedTasks.size ? Array.from(selectedTasks) : [block.dataset.taskId];
         selectedTasks.clear();
         deleteTasks(ids);
-        showToast(ids.length === 1 ? 'Task deleted' : 'Tasks deleted');
+        timelineContainerEl.focus({ preventScroll: true });
       }
     });
 
     /* Infinite scroll extension */
     timelineContainerEl.addEventListener('scroll', () => {
+      if (timelineContainerEl.matches(':focus-visible')) previewSlot(keyboardSlot());
+      else slotPreview.hidden = true;
       if (!isAdjustingTimeline && !gesture) {
         const scrollTop = timelineContainerEl.scrollTop;
         const viewportBottom = scrollTop + timelineContainerEl.clientHeight;

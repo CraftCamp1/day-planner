@@ -1,5 +1,6 @@
 const assert = require('node:assert/strict');
 const path = require('node:path');
+const fs = require('node:fs/promises');
 const { pathToFileURL } = require('node:url');
 const { chromium } = require('playwright');
 
@@ -39,11 +40,34 @@ async function verify(browser, mobile) {
     await page.goto(url);
     await noOverflow();
     await click('#calendar-btn');
+    await page.keyboard.press('ArrowRight');
+    assert.equal(await page.evaluate(() => document.activeElement.dataset.day), '1');
+    await page.keyboard.press('ArrowLeft');
+    assert.equal(await page.evaluate(() => document.activeElement.dataset.day), '31');
     await click('#cal-next-month');
     assert.equal(await page.textContent('#cal-month-year'), 'February 2026');
     await noOverflow();
     await page.keyboard.press('Escape');
-    await click('#new-task-btn');
+    const timeline = page.locator('#timeline-container');
+    await timeline.focus();
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('ArrowRight');
+    await page.keyboard.press('Enter');
+    assert.equal(await page.inputValue('#modal-task-date'), '2026-02-01');
+    assert.equal(await page.inputValue('#task-start-time'), '10:30');
+    await page.keyboard.press('Escape');
+    await click('#current-jump-btn');
+
+    const line = await page.locator('.current-time-line').boundingBox();
+    const x = line.x + 60, y = line.y + 5;
+    if (mobile) await page.touchscreen.tap(x, y);
+    else {
+      await page.mouse.move(x, y);
+      assert.equal(await page.textContent('#slot-preview'), '10:30');
+      await page.mouse.dblclick(x, y);
+    }
+    assert.equal(await page.inputValue('#task-start-time'), '10:30');
+    assert.equal(await page.inputValue('#task-end-time'), '11:30');
     await noOverflow();
     assert.equal(await page.evaluate(() => document.activeElement.id), 'task-title');
     await fill('task-title', 'Review brief');
@@ -56,7 +80,10 @@ async function verify(browser, mobile) {
     }
     await fill('task-end-time', '11:30');
     await click('.tag-option[data-tag=work]');
-    await click('#modal-save');
+    if (mobile) await click('#modal-save');
+    else await page.dblclick('#modal-save');
+    assert.equal(await page.locator('dialog[open]').count(), 0);
+    assert.equal((await schedule(page))[day].length, 1);
     assert.equal((await first(page)).title, 'Review brief');
     await click('#undo-btn');
     assert.deepEqual(await schedule(page), {});
@@ -73,7 +100,7 @@ async function verify(browser, mobile) {
     await click('#modal-delete');
     assert.equal(await page.locator('.task-block').count(), 0);
     assert.deepEqual(await schedule(page), {});
-    await click('#undo-btn');
+    await click('#toast-undo');
     await page.reload();
     assert.equal(await page.locator('.task-title-text').textContent(), 'Review launch brief');
     assert.equal(await page.getAttribute('.task-check-btn', 'aria-pressed'), 'true');
@@ -151,11 +178,19 @@ async function verify(browser, mobile) {
     await noOverflow();
     await click('#reset-btn');
     assert.deepEqual(await schedule(page), {});
-    await click('#undo-btn');
+    await click('#toast-undo');
     assert.equal((await first(page)).startTime, '10:51');
     console.log(name, 'move, resize, cancel, shortcuts, DST, reset passed');
 
     const original = await schedule(page);
+    if (mobile) await click('#mobile-drawer-btn');
+    const downloaded = page.waitForEvent('download');
+    await click('#export-btn');
+    const download = await downloaded;
+    assert.equal(download.suggestedFilename(), 'day-planner-' + day + '.json');
+    const backup = await fs.readFile(await download.path());
+    assert.deepEqual(JSON.parse(backup), original);
+    if (mobile) await click('#sidebar-close-btn');
     const inject = async data => {
       await page.evaluate(([k, v]) => localStorage.setItem(k, v), [key, data]);
       await page.reload();
@@ -168,12 +203,32 @@ async function verify(browser, mobile) {
     assert.ok(await page.evaluate(() => Object.keys(localStorage).some(k =>
       k.includes('.recovery.') && localStorage.getItem(k) === '{damaged')));
     await page.setInputFiles('#import-file', {
-      name: 'schedule.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(original))
+      name: 'schedule.json', mimeType: 'application/json', buffer: backup
     });
     await page.waitForFunction(() => document.querySelector('#toast').textContent === 'Tasks imported');
     assert.equal((await first(page)).title, 'Review launch brief');
-    await click('#undo-btn');
+    await click('#toast-undo');
     assert.equal((await first(page)).title, 'Recovered');
+    console.log(name, 'slot, calendar navigation, JSON download and restore passed');
+    const short = { ...original[day][0], startTime: '10:30', endTime: '10:31' };
+    const next = { ...short, id: 'second', startTime: '10:31', endTime: '10:32' };
+    await inject(JSON.stringify({ [day]: [short, next] }));
+    assert.equal(await page.locator('.overlap-icon').count(), 0);
+    await page.locator('.task-title').first().focus();
+    await page.keyboard.press('Enter');
+    assert.equal(await page.textContent('#task-overlap'), '');
+    await fill('task-end-time', '10:32');
+    assert.match(await page.textContent('#task-overlap'), /Overlaps 10:31/);
+    await fill('modal-task-date', '2026-02-01');
+    assert.equal(await page.textContent('#task-overlap'), '');
+    await fill('modal-task-date', day);
+    await click('#modal-save');
+    assert.equal(await page.locator('.overlap-icon').count(), 2);
+    await noOverflow();
+    await inject(JSON.stringify({ [day]: [short, { ...next, id: { toString: null }, completed: 'false' }] }));
+    assert.equal(await page.locator('.task-block').count(), 2);
+    assert.ok(await page.isVisible('#storage-notice'));
+    assert.equal(await page.locator('.task-check-btn').last().getAttribute('aria-pressed'), 'false');
     const unsafe = '"><img src=x onerror="window.injected=1">';
     const record = { ...original[day][0], title: unsafe + 'x'.repeat(800), tags: [unsafe], id: unsafe };
     await inject(JSON.stringify({ [day]: [null, record, record], '2026-02-30': [record] }));
@@ -225,7 +280,24 @@ async function verify(browser, mobile) {
       ({ id: String(i), startTime, endTime, title, tags: tag ? [tag] : [], completed, notes })) }));
     await noOverflow();
     await page.mouse.move(1, 1);
-    await page.screenshot({ path: path.join(output, 'c3-' + name + '.png'), animations: 'disabled' });
+    assert.equal(await page.locator('.overlap-icon').count(), 2);
+    await page.screenshot({ path: path.join(output, 'c2-' + name + '.png'), animations: 'disabled' });
+    await page.clock.setFixedTime(new Date('2026-02-01T04:59:00Z'));
+    await page.reload();
+    await click('#new-task-btn');
+    assert.equal(await page.inputValue('#task-start-time'), '23:59');
+    assert.equal(await page.inputValue('#task-end-time'), '24:00');
+    await click('#task-end-time');
+    await page.keyboard.press('Escape');
+    assert.equal(await page.locator('dialog[open]').count(), 1);
+    assert.equal(await page.locator('.time-picker-dropdown.active').count(), 0);
+    await page.keyboard.press('Escape');
+    const late = await page.locator('.current-time-line').boundingBox();
+    if (mobile) await page.touchscreen.tap(late.x + 40, late.y);
+    else await page.mouse.click(late.x + 40, late.y);
+    assert.equal(await page.inputValue('#task-start-time'), '23:55');
+    assert.equal(await page.inputValue('#task-end-time'), '24:00');
+    await page.keyboard.press('Escape');
     await page.addInitScript(() => {
       Object.defineProperty(window, 'indexedDB', { get() { throw new DOMException('Denied'); } });
       Object.defineProperty(window, 'localStorage', { get() { throw new DOMException('Denied'); } });
@@ -242,7 +314,7 @@ async function verify(browser, mobile) {
     console.log(name, viewport, '0 console errors, 0 page errors, 0 horizontal overflow');
   } catch (error) {
     console.error(name, { consoleErrors, pageErrors });
-    await page.screenshot({ path: path.join(output, 'c3-failure-' + name + '.png') });
+    await page.screenshot({ path: path.join(output, 'c2-failure-' + name + '.png') });
     throw error;
   } finally {
     await page.close();

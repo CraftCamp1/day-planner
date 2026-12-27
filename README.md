@@ -5,8 +5,8 @@ A single-file, zero-dependency daily timeline planner that runs directly in any 
 ## Features
 
 - **Infinite multi-day timeline:** 1px-per-minute vertical schedule that automatically extends as you scroll across days, with a live current-time line and sticky day header.
-- **Direct manipulation:** Double-click any slot to create a task, drag blocks across times or days with 5-minute snapping, resize from either edge, and box-select or Shift/Ctrl-click multiple tasks for batch edits or deletion.
-- **Overlap lanes & completion tracking:** Overlapping tasks lay out side by side automatically. Mark tasks done inline on the timeline or in the Today agenda rail.
+- **Direct manipulation:** Click or tap an empty slot to create a task, drag blocks across times or days with 5-minute snapping, resize from either edge, and box-select or Shift/Ctrl-click multiple tasks for batch edits or deletion.
+- **Overlap lanes & completion tracking:** Overlapping tasks appear side by side with an overlap icon. The editor flags competing times before you save, including tasks hidden by filters. Mark tasks done inline on the timeline or in the Today agenda rail.
 - **Tags & filtering:** Organize tasks with `Work`, `Rest`, `Food`, or untagged (`None`) filters, plus a month calendar view with task indicators.
 - **Alerts & data portability:** Optional spoken reminders (Web Speech API) or custom audio files stored in `IndexedDB`, full Undo/Redo history (50 states), and JSON export/import.
 
@@ -25,6 +25,10 @@ On touchscreens, swipe over a task to scroll or drag its dotted grip to move it.
 | Shortcut | Action |
 | --- | --- |
 | `N` | New task |
+| `↑` / `↓` on the schedule | Choose a time in five-minute steps. Hold Shift for one hour |
+| `←` / `→` on the schedule | Previous or next day |
+| `Enter` on the schedule | Add at the selected time |
+| Arrow keys in the calendar | Move by day or week |
 | `Ctrl+Z` / `Ctrl+Shift+Z` | Undo / Redo |
 | `Ctrl+Y` | Redo |
 | `↑` / `↓` | Move a focused task by five minutes |
@@ -35,7 +39,7 @@ On touchscreens, swipe over a task to scroll or drag its dotted grip to move it.
 | `Delete` | Delete selected tasks or the focused task |
 | `Escape` | Cancel a drag, close the active dialog or drawer, or clear selection |
 
-Use Command in place of Ctrl on macOS. Undo includes reset and import. History lasts until the tab reloads.
+Use Command in place of Ctrl on macOS. Delete, reset and import also offer an Undo button in the notification. History lasts until the tab reloads.
 
 ## Storage
 
@@ -52,4 +56,4 @@ With Node.js, Playwright and its Chromium browser installed, run the following f
 node planner.e2e.cjs .
 ~~~
 
-The script opens the local file in isolated desktop and touch contexts. It checks task editing, history, persistence, date boundaries, storage recovery and horizontal overflow. Screenshots use a fixed clock and sample schedule.
+The script opens the local file in isolated desktop and touch contexts. It checks task editing, history, persistence, date boundaries, quick-add, overlaps, JSON downloads and restores, storage recovery and horizontal overflow. Screenshots use a fixed clock and sample schedule.
